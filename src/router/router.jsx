@@ -12,6 +12,8 @@ import AddProduct from "../pages/UserDashboard/AddProduct";
 import MyProducts from "../pages/UserDashboard/MyProducts";
 import UpdateProduct from "../pages/UserDashboard/UpdateProduct";
 import MyProfile from "../pages/UserDashboard/MyProfile";
+import ProductDetails from "../component/Product/ProductDetails";
+import Products from "../component/Product/Products";
 
 const router = createBrowserRouter([
   {
@@ -60,12 +62,17 @@ const router = createBrowserRouter([
         path: "update-product/:id",
         Component: UpdateProduct,
       },
-      { path: "profile",
-         Component: MyProfile
-      },
+      { path: "profile", Component: MyProfile },
     ],
   },
-
+  {
+    path: "product/:id",
+    Component: ProductDetails,
+  },
+  {
+    path: "/products",
+    Component:  Products
+  },
   {
     path: "*",
     Component: ErrorPage,

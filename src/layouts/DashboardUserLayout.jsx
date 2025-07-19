@@ -29,7 +29,9 @@ const DashboardUserLayout = () => {
       <div className="drawer-side ">
         <label htmlFor="dashboard-drawer" className="drawer-overlay"></label>
         <aside className="w-64 h-full bg-base-200 text-base-content p-4">
-          <h2 className="text-xl font-bold mb-6 text-center">Dashboard</h2>
+          <Link to="/" className="text-2xl font-bold text-primary">
+                    AppOrbit
+                  </Link>
           <ul className="menu space-y-2">
             <li>
               <Link to="/dashboard/profile" className="flex items-center gap-2">
