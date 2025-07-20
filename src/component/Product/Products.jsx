@@ -1,98 +1,186 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+
 import Swal from "sweetalert2";
+import { Copy, ThumbsUp, Flag } from "lucide-react";
+import { Link } from "react-router";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
-import useAuth from "../../hooks/useAuth";
+import Navbar from "../../pages/shared/Navbar/Navbar";
+import Footer from "../../pages/shared/Footer/Footer";
 
 const Products = () => {
+  const axiosSecure = useAxiosSecure();
+  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const { user } = useAuth();
-  const axios = useAxiosSecure();
-  const navigate = useNavigate();
-  const qc = useQueryClient();
 
-  const { data: products = [], isLoading } = useQuery({
-    queryKey: ["acceptedProducts"],
-    queryFn: () => axios.get("/products/accepted").then((res) => res.data),
-  });
-
-  const voteMutation = useMutation({
-    mutationFn: (id) => axios.patch(`/products/vote/${id}`, { voter: user.email }),
-    onSuccess: () => {
-      Swal.fire("Voted!", "Your vote has been counted.", "success");
-      qc.invalidateQueries({ queryKey: ["acceptedProducts"] });
-    },
-    onError: (err) => {
-      Swal.fire("Oops", err.response?.data?.error || "Can't vote", "error");
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ["products", page, search],
+    queryFn: async () => {
+      const res = await axiosSecure.get(
+        `/products/accepted?page=${page}&limit=6&search=${search}`
+      );
+      return res.data;
     },
   });
 
-  const filtered = products.filter((p) =>
-    p.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const totalPages = Math.ceil((data?.total || 0) / 6);
 
-  if (isLoading) return <div className="text-center py-10">Loading...</div>;
+  const handleUpvote = async (productId) => {
+    const userEmail = localStorage.getItem("userEmail");
+    try {
+      const res = await axiosSecure.patch(`/products/upvote/${productId}`, {
+        userEmail,
+      });
+
+      if (res.data.modifiedCount > 0) {
+        Swal.fire("Success!", "You upvoted this product!", "success");
+        refetch();
+      } else {
+        Swal.fire(
+          "Oops!",
+          "You cannot upvote again or your own product!",
+          "error"
+        );
+      }
+    } catch (err) {
+      Swal.fire("Error", "Upvote failed", "error", err);
+    }
+  };
+
+  const handleReport = async (productId) => {
+    const { value: reason } = await Swal.fire({
+      title: "Report Product",
+      input: "text",
+      inputLabel: "Reason",
+      inputPlaceholder: "Enter your reason",
+      showCancelButton: true,
+    });
+
+    if (reason) {
+      try {
+        const res = await axiosSecure.patch(`/products/report/${productId}`, {
+          userEmail: localStorage.getItem("userEmail"),
+          reason,
+        });
+        if (res.data.modifiedCount > 0) {
+          Swal.fire("Reported!", "Product reported successfully", "success");
+        }
+      } catch {
+        Swal.fire("Error", "Failed to report", "error");
+      }
+    }
+  };
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    setPage(1);
+    refetch();
+  };
+
+  if (isLoading) return <div className="text-center mt-20">Loading...</div>;
 
   return (
-    <div className="p-6 space-y-6 max-w-5xl mx-auto">
-      <input
-        type="text"
-        placeholder="Search products..."
-        className="input input-bordered w-full"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
+    <div>
+      <Navbar></Navbar>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.length === 0 ? (
-          <p className="text-center col-span-full">No products found.</p>
-        ) : (
-          filtered.map((p) => (
-            <div
-              key={p._id}
-              className="bg-base-100 shadow rounded-lg overflow-hidden"
-            >
-              <img
-                src={p.image}
-                alt={p.name}
-                className="w-full h-48 object-cover"
-              />
-              <div className="p-4 space-y-2">
-                <Link
-                  to={`/product/${p._id}`}
-                  className="text-xl font-semibold text-primary hover:underline"
-                >
-                  {p.name}
-                </Link>
-                <div className="flex flex-wrap gap-1 text-xs">
-                  {p.tags?.map((tag, idx) => (
-                    <span key={idx} className="badge badge-outline">
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <h2 className="text-3xl font-bold mb-6">Explore Products</h2>
+
+        <form onSubmit={handleSearch} className="mb-6">
+          <input
+            type="text"
+            placeholder="Search by tag..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="input input-bordered w-full max-w-sm"
+          />
+          <button type="submit" className="btn btn-primary ml-2">
+            Search
+          </button>
+        </form>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {data?.products?.map((product) => (
+            <div key={product._id} className="card bg-base-100 shadow-xl">
+              <figure>
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="h-48 w-full object-cover"
+                />
+              </figure>
+              <div className="card-body">
+                <h2 className="card-title">
+                  <Link
+                    to={`/product/${product._id}`}
+                    className="hover:underline"
+                  >
+                    {product.name}
+                  </Link>
+                </h2>
+                <p className="text-sm">{product.description}</p>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {product.tags.map((tag, i) => (
+                    <span key={i} className="badge badge-outline">
                       {tag}
                     </span>
                   ))}
                 </div>
-                <button
-                  onClick={() => {
-                    if (!user) return navigate("/login");
-                    if (p.ownerEmail === user.email)
-                      return Swal.fire(
-                        "Oops",
-                        "Can't vote own product",
-                        "error"
-                      );
-                    voteMutation.mutate(p._id);
-                  }}
-                  className="btn btn-sm btn-outline"
-                  disabled={!user || p.ownerEmail === user.email}
-                >
-                  👍 {p.votes}
-                </button>
+                <div className="flex justify-between items-center mt-4">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => handleUpvote(product._id)}
+                      className="btn btn-sm btn-outline"
+                      disabled={
+                        product.ownerEmail ===
+                          localStorage.getItem("userEmail") ||
+                        product.voters?.includes(
+                          localStorage.getItem("userEmail")
+                        )
+                      }
+                    >
+                      <ThumbsUp size={16} />
+                      {product.votes}
+                    </button>
+                    <button
+                      onClick={() => handleReport(product._id)}
+                      className="btn btn-sm btn-error btn-outline"
+                    >
+                      <Flag size={16} />
+                    </button>
+                  </div>
+                  <a
+                    href={product.externalLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="link link-primary"
+                  >
+                    Visit
+                  </a>
+                </div>
               </div>
             </div>
-          ))
-        )}
+          ))}
+        </div>
+
+        {/* Pagination */}
+        <div className="flex justify-center mt-8">
+          <div className="join">
+            {[...Array(totalPages).keys()].map((n) => (
+              <button
+                key={n + 1}
+                className={`join-item btn ${
+                  page === n + 1 ? "btn-active" : ""
+                }`}
+                onClick={() => setPage(n + 1)}
+              >
+                {n + 1}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
+      <Footer></Footer>
     </div>
   );
 };

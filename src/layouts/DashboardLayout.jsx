@@ -1,8 +1,10 @@
-import { Link, Outlet } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
 import { FaUser, FaPlus, FaList } from "react-icons/fa";
 import { HiMenuAlt3 } from "react-icons/hi";
-
-const DashboardUserLayout = () => {
+import useUserRole from "../hooks/useUserRole";
+import { MdOutlineFactCheck, MdOutlineReport } from "react-icons/md";
+const DashboardLayout = () => {
+  const { role, roleLoading } = useUserRole();
   return (
     <div className="drawer lg:drawer-open bg-blue-100">
       {/* Drawer Toggle Button for Mobile */}
@@ -30,8 +32,8 @@ const DashboardUserLayout = () => {
         <label htmlFor="dashboard-drawer" className="drawer-overlay"></label>
         <aside className="w-64 h-full bg-base-200 text-base-content p-4">
           <Link to="/" className="text-2xl font-bold text-primary">
-                    AppOrbit
-                  </Link>
+            AppOrbit
+          </Link>
           <ul className="menu space-y-2">
             <li>
               <Link to="/dashboard/profile" className="flex items-center gap-2">
@@ -54,6 +56,53 @@ const DashboardUserLayout = () => {
                 <FaList /> My Products
               </Link>
             </li>
+
+            <li>
+              <NavLink
+                to="/dashboard/review-queue"
+                className=" flex items-center gap-2"
+              >
+                <MdOutlineFactCheck className="text-lg" />
+                Review Queue
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                to="/dashboard/reported"
+                className=" flex items-center gap-2"
+              >
+                <MdOutlineReport className="text-lg" />
+                Reported Content
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/dashboard/stats">📊 Statistics</NavLink>
+            </li>
+            <li>
+              <NavLink to="/dashboard/users">👥 Manage Users</NavLink>
+            </li>
+            <li>
+              <NavLink to="/dashboard/coupons">🏷️ Manage Coupons</NavLink>
+            </li>
+
+            {!roleLoading && role === "moderator" && (
+              <>
+                <li>
+                  <NavLink
+                    to="/dashboard/review-queue"
+                    className="btn btn-block"
+                  >
+                    Review Queue
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/dashboard/reported" className="btn btn-block">
+                    Reported Content
+                  </NavLink>
+                </li>
+              </>
+            )}
+            {!roleLoading && role === "admin" && <></>}
           </ul>
         </aside>
       </div>
@@ -61,4 +110,4 @@ const DashboardUserLayout = () => {
   );
 };
 
-export default DashboardUserLayout;
+export default DashboardLayout;

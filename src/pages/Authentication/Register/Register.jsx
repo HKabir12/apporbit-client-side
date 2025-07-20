@@ -67,7 +67,7 @@ const Register = () => {
       import.meta.env.VITE_image_upload_key
     }`;
     const res = await axios.post(imagUploadUrl, formData);
-
+    // console.log(res.data.data.url)
     setProfilePic(res.data.data.url);
   };
 

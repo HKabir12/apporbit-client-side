@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { WithContext as ReactTagInput } from "react-tag-input";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
-import toast from "react-hot-toast";
+import Swal from "sweetalert2";
 
 const KeyCodes = {
   comma: 188,
@@ -38,7 +38,6 @@ const UpdateProduct = () => {
         const res = await axiosSecure.get(`/products/${id}`);
         const product = res.data;
 
-        // Reset form with loaded data
         reset({
           name: product.name || "",
           image: product.image || "",
@@ -46,11 +45,10 @@ const UpdateProduct = () => {
           externalLink: product.externalLink || "",
         });
 
-        // Set tags (converted for react-tag-input)
         const tagObjects = (product.tags || []).map((t) => ({ id: t, text: t }));
         setTags(tagObjects);
       } catch (err) {
-        toast.error("Failed to load product");
+        Swal.fire("Error", "Failed to load product!", "error",err);
       } finally {
         setLoading(false);
       }
@@ -74,11 +72,23 @@ const UpdateProduct = () => {
     };
 
     try {
-      await axiosSecure.put(`/products/${id}`, updatedProduct);
-      toast.success("Product updated!");
-      navigate("/dashboard/my-products");
+      const result = await Swal.fire({
+        title: "Are you sure?",
+        text: "You want to update this product!",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, update it!",
+      });
+
+      if (result.isConfirmed) {
+        await axiosSecure.put(`/products/${id}`, updatedProduct);
+        Swal.fire("Updated!", "Product has been updated.", "success");
+        navigate("/dashboard/my-products");
+      }
     } catch (err) {
-      toast.error("Update failed");
+      Swal.fire("Error", "Update failed!", "error",err);
     }
   };
 
