@@ -97,7 +97,11 @@ const router = createBrowserRouter([
   },
   {
     path: "/products",
-    Component: Products,
+    element:(
+      < PrivateRoute>
+      < Products></Products>
+      </PrivateRoute>
+    )
   },
   {
     path: "*",

@@ -1,5 +1,7 @@
 import axios from "axios";
 import React from "react";
+//import useAuth from "./useAuth";
+//import { useNavigate } from "react-router";
 // import useAuth from "./useAuth";
 // import { useNavigate } from "react-router";
 
@@ -8,7 +10,7 @@ const axiosSecure = axios.create({
 });
 
 const useAxiosSecure = () => {
-//   const { user, logOut } = useAuth();
+  //const { user, logOut } = useAuth();
 //   const navigate = useNavigate();
 
 //   axiosSecure.interceptors.request.use(
