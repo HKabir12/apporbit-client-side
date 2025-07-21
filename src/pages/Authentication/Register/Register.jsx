@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import SocialLogin from "../SocialLogin/SocialLogin";
 import axios from "axios";
 import useAxios from "../../../hooks/useAxios";
+import { UploadCloud } from "lucide-react";
 
 const Register = () => {
   const {
@@ -14,42 +15,36 @@ const Register = () => {
   } = useForm();
   const { createUser, updateUserProfile } = useAuth();
   const [profilePic, setProfilePic] = useState("");
+  const [uploading, setUploading] = useState(false);
   const axiosInstance = useAxios();
   const location = useLocation();
   const navigate = useNavigate();
   const from = location.state?.from || "/";
 
   const onSubmit = (data) => {
-    console.log(data);
+    if (!profilePic) {
+      alert("Please upload a profile picture.");
+      return;
+    }
 
     createUser(data.email, data.password)
       .then(async (result) => {
-        console.log(result.user);
-
-        // update userinfo in the database
+        console.log(result);
         const userInfo = {
           email: data.email,
-          role: "user", // default role
+          role: "user",
           created_at: new Date().toISOString(),
           last_log_in: new Date().toISOString(),
         };
+        await axiosInstance.post("/users", userInfo);
 
-        const userRes = await axiosInstance.post("/users", userInfo);
-        console.log(userRes.data);
-
-        // update user profile in firebase
         const userProfile = {
           displayName: data.name,
           photoURL: profilePic,
         };
-        updateUserProfile(userProfile)
-          .then(() => {
-            console.log("profile name pic updated");
-            navigate(from);
-          })
-          .catch((error) => {
-            console.log(error);
-          });
+        await updateUserProfile(userProfile);
+
+        navigate(from);
       })
       .catch((error) => {
         console.error(error);
@@ -58,90 +53,173 @@ const Register = () => {
 
   const handleImageUpload = async (e) => {
     const image = e.target.files[0];
-    console.log(image);
-
     const formData = new FormData();
     formData.append("image", image);
 
+    setUploading(true);
     const imagUploadUrl = `https://api.imgbb.com/1/upload?key=${
       import.meta.env.VITE_image_upload_key
     }`;
-    const res = await axios.post(imagUploadUrl, formData);
-    // console.log(res.data.data.url)
-    setProfilePic(res.data.data.url);
+    try {
+      const res = await axios.post(imagUploadUrl, formData);
+      setProfilePic(res.data.data.url);
+    } catch (err) {
+      console.error("Image upload failed", err);
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
-    <div className="card bg-base-100 w-full max-w-sm shrink-0 shadow-2xl">
-      <div className="card-body">
-        <h1 className="text-5xl font-bold">Create Account</h1>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <fieldset className="fieldset">
-            {/* name field */}
-            <label className="label">Your Name</label>
-            <input
-              type="text"
-              {...register("name", { required: true })}
-              className="input"
-              placeholder="Your Name"
-            />
-            {errors.email?.type === "required" && (
-              <p className="text-red-500">Name is required</p>
-            )}
-            {/* name field */}
-            <label className="label">Your Name</label>
-            <input
-              type="file"
-              onChange={handleImageUpload}
-              className="input"
-              placeholder="Your Profile picture"
-            />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 to-indigo-950 p-4 font-sans">
+      <div className="bg-gray-900 w-full max-w-lg rounded-2xl shadow-2xl p-8 transform transition-all duration-300 hover:scale-[1.01]">
+        <h2 className="text-4xl font-extrabold mb-8 text-center text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">
+          Create Your Account
+        </h2>
 
-            {/* email field */}
-            <label className="label">Email</label>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          {/* Name */}
+          <div>
+            <label
+              htmlFor="name"
+              className="block text-gray-300 text-sm font-medium mb-2"
+            >
+              Full Name
+            </label>
             <input
-              type="email"
-              {...register("email", { required: true })}
-              className="input"
-              placeholder="Email"
+              id="name"
+              type="text"
+              {...register("name", { required: "Name is required" })}
+              className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              placeholder="Your full name"
             />
-            {errors.email?.type === "required" && (
-              <p className="text-red-500">Email is required</p>
+            {errors.name && (
+              <p className="text-red-400 text-sm mt-1">{errors.name.message}</p>
             )}
-            {/* password field*/}
-            <label className="label">Password</label>
-            <input
-              type="password"
-              {...register("password", { required: true, minLength: 6 })}
-              className="input"
-              placeholder="Password"
-            />
-            {errors.password?.type === "required" && (
-              <p className="text-red-500">Password is required</p>
-            )}
-            {errors.password?.type === "minLength" && (
-              <p className="text-red-500">
-                Password must be 6 characters or longer
+          </div>
+
+          {/* Profile Picture */}
+          <div>
+            <label
+              htmlFor="profilePic"
+              className="block text-gray-300 text-sm font-medium mb-2"
+            >
+              Profile Picture
+            </label>
+            <div className="relative flex items-center justify-center border border-dashed border-gray-600 rounded-lg p-4 cursor-pointer hover:border-purple-500 transition-colors duration-200">
+              <input
+                id="profilePic"
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              />
+              {profilePic ? (
+                <div className="flex flex-col items-center">
+                  <img
+                    src={profilePic}
+                    alt="Profile Preview"
+                    className="w-24 h-24 rounded-full object-cover border-2 border-purple-500 shadow-lg"
+                  />
+                  <p className="text-sm text-gray-400 mt-2">
+                    Image uploaded. Click to change.
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center text-gray-500">
+                  <UploadCloud size={48} className="mb-2" />
+                  <p className="text-sm">Click or drag to upload image</p>
+                  {uploading && (
+                    <p className="text-sm text-purple-400 mt-1">Uploading...</p>
+                  )}
+                </div>
+              )}
+            </div>
+            {!profilePic && !uploading && (
+              <p className="text-red-400 text-sm mt-1">
+                Profile picture is required.
               </p>
             )}
+          </div>
 
-            <div>
-              <a className="link link-hover">Forgot password?</a>
-            </div>
-            <button className="btn btn-primary text-black mt-4">
-              Register
-            </button>
-          </fieldset>
-          <p>
-            <small>
-              Already have an account?{" "}
-              <Link className="btn btn-link" to="/login">
-                Login
-              </Link>
-            </small>
+          {/* Email */}
+          <div>
+            <label
+              htmlFor="email"
+              className="block text-gray-300 text-sm font-medium mb-2"
+            >
+              Email Address
+            </label>
+            <input
+              id="email"
+              type="email"
+              {...register("email", { required: "Email is required" })}
+              className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              placeholder="you@example.com"
+            />
+            {errors.email && (
+              <p className="text-red-400 text-sm mt-1">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+
+          {/* Password */}
+          <div>
+            <label
+              htmlFor="password"
+              className="block text-gray-300 text-sm font-medium mb-2"
+            >
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              {...register("password", {
+                required: "Password is required",
+                minLength: {
+                  value: 6,
+                  message: "Password must be at least 6 characters",
+                },
+              })}
+              className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              placeholder="••••••••"
+            />
+            {errors.password && (
+              <p className="text-red-400 text-sm mt-1">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          {/* Register Button */}
+          <button
+            type="submit"
+            className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white font-bold rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition duration-300 transform hover:-translate-y-0.5"
+          >
+            Register
+          </button>
+
+          <p className="text-center mt-4 text-gray-400 text-sm">
+            Already have an account?{" "}
+            <a
+              href="/login"
+              className="font-semibold text-purple-500 hover:text-purple-400 transition-colors duration-200"
+            >
+              Login here
+            </a>
           </p>
         </form>
-        <SocialLogin></SocialLogin>
+
+        <div className="relative flex items-center py-5">
+          <div className="flex-grow border-t border-gray-700"></div>
+          <span className="flex-shrink mx-4 text-gray-500 text-sm">
+            Or register with
+          </span>
+          <div className="flex-grow border-t border-gray-700"></div>
+        </div>
+
+        <SocialLogin />
       </div>
     </div>
   );

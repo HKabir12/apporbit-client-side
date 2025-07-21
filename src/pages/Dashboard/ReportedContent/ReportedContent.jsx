@@ -1,98 +1,111 @@
-import { Link } from "react-router";
+import React from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router";
 import Swal from "sweetalert2";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
-import { useQuery } from "@tanstack/react-query";
 
 const ReportedContent = () => {
   const axiosSecure = useAxiosSecure();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
+  // Fetch reported products
   const {
-    data: reportedProducts = [],
+    data: reportedProducts = [], // ✅ fallback to empty array
     isLoading,
-    refetch,
+    error,
   } = useQuery({
-    queryKey: ["reported-products"],
+    queryKey: ["reportedProducts"],
     queryFn: async () => {
-      const res = await axiosSecure.get("/products/reported");
-      return res.data;
+      const res = await axiosSecure.get("/products/reported/all");
+      console.log("API Response:", res.data); // ✅ Debugging
+      return Array.isArray(res.data) ? res.data : res.data.products ?? [];
     },
   });
 
-  const handleDelete = async (id) => {
-    const res = await Swal.fire({
-      title: "Are you sure?",
-      text: "This will permanently delete the product.",
+  // View product details
+  const handleViewDetails = (id) => {
+    navigate(`/product/${id}`);
+  };
+
+  // Delete product
+  const handleDelete = (id, productName) => {
+    Swal.fire({
+      title: `Delete "${productName}"?`,
+      text: "This action cannot be undone!",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!",
-    });
-
-    if (res.isConfirmed) {
-      try {
-        await axiosSecure.delete(`/products/${id}`);
-        await Swal.fire("Deleted!", "Product has been removed.", "success");
-        refetch();
-      } catch (err) {
-        Swal.fire("Error", "Something went wrong.", "error",err);
+      confirmButtonText: "Delete",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await axiosSecure.delete(`/products/reported/${id}`);
+          queryClient.invalidateQueries(["reportedProducts"]);
+          Swal.fire("Deleted!", "Product deleted successfully.", "success");
+        } catch (error) {
+          Swal.fire("Error!", "Failed to delete the product.", "error");
+          console.error("Delete failed:", error.response || error.message);
+        }
       }
-    }
+    });
   };
-  if (isLoading) return <p className="text-center">Loading...</p>;
+
+  // Loading or error states
+  if (isLoading) {
+    return <div className="text-center mt-10">Loading reported products...</div>;
+  }
+
+  if (error) {
+    return (
+      <div className="text-center mt-10 text-red-500">
+        Error loading reported products.
+      </div>
+    );
+  }
+
   return (
-    <div className="overflow-x-auto p-4">
-      <h2 className="text-2xl font-bold mb-4">🚨 Reported Products</h2>
-      <table className="table w-full">
-        <thead>
-          <tr className="bg-base-200 text-base font-medium text-left">
-            <th>Name</th>
-            <th>Reports</th>
-            <th>Details</th>
-            <th>Delete</th>
-          </tr>
-        </thead>
-        <tbody>
-          {reportedProducts.length > 0 ? (
-            reportedProducts.map((product) => (
-              <tr key={product._id}>
-                <td>{product.name}</td>
-                <td>
-                  <ul className="list-disc ml-4 text-sm">
-                    {product.reports?.map((r, idx) => (
-                      <li key={idx}>
-                        <span className="font-semibold">Reason:</span>{" "}
-                        {r.reason || "No reason"}
-                      </li>
-                    ))}
-                  </ul>
-                </td>
-                <td>
-                  <Link
-                    to={`/product/${product._id}`}
-                    className="btn btn-xs btn-info"
-                  >
-                    View
-                  </Link>
-                </td>
-                <td>
-                  <button
-                    onClick={() => handleDelete(product._id)}
-                    className="btn btn-xs btn-error"
-                  >
-                    Delete
-                  </button>
-                </td>
+    <div className="max-w-6xl mx-auto p-6">
+      <h1 className="text-3xl font-bold mb-6">Reported Products</h1>
+
+      {reportedProducts.length === 0 ? (
+        <p>No reported products found.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="table table-zebra w-full">
+            <thead>
+              <tr>
+                <th>Product Name</th>
+                <th>View Details</th>
+                <th>Delete</th>
               </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={4} className="text-center py-4">
-                No reported products found.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+            </thead>
+            <tbody>
+              {reportedProducts.map((product) => (
+                <tr key={product._id}>
+                  <td>{product.name}</td>
+                  <td>
+                    <button
+                      onClick={() => handleViewDetails(product._id)}
+                      className="btn btn-sm btn-info"
+                    >
+                      View Details
+                    </button>
+                  </td>
+                  <td>
+                    <button
+                      onClick={() => handleDelete(product._id, product.name)}
+                      className="btn btn-sm btn-error"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };

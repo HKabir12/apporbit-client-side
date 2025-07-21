@@ -3,15 +3,19 @@ import Slider from "../Slider/Slider";
 import FeaturedProducts from "./FeaturedProducts";
 import CouponSlider from "../Slider/CouponSlider";
 import TrendingProducts from "./TrendingProducts";
-// import CouponSlider from "../Slider/CouponSlider";
+import LatestProducts from "../../component/LatestProducts/LatestProducts";
+import CommunityStats from "../../component/CommunityStats/CommunityStats";
 
 const Home = () => {
   return (
     <div>
-      <FeaturedProducts></FeaturedProducts>
       <Slider></Slider>
-      < TrendingProducts></TrendingProducts>
+      <FeaturedProducts></FeaturedProducts>
+
+      <TrendingProducts></TrendingProducts>
       <CouponSlider></CouponSlider>
+      <CommunityStats></CommunityStats>
+      <LatestProducts></LatestProducts>
     </div>
   );
 };

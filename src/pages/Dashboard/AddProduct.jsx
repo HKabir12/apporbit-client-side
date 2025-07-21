@@ -17,7 +17,7 @@ const AddProduct = () => {
   const { user } = useAuth();
   const axiosSecure = useAxiosSecure();
   const navigate = useNavigate();
-  const qc = useQueryClient();
+  const queryClient = useQueryClient();
 
   const [tags, setTags] = useState([]);
 
@@ -29,15 +29,15 @@ const AddProduct = () => {
   } = useForm();
 
   const mutation = useMutation({
-    mutationFn: async (productData) => {
-      const res = await axiosSecure.post("/products", productData);
+    mutationFn: async (data) => {
+      const res = await axiosSecure.post("/products", data);
       return res.data;
     },
     onSuccess: () => {
       Swal.fire("Success", "Product added successfully!", "success");
       reset();
       setTags([]);
-      qc.invalidateQueries({ queryKey: ["myProducts"] });
+      queryClient.invalidateQueries({ queryKey: ["myProducts"] });
       navigate("/dashboard/my-products");
     },
     onError: (error) => {
@@ -45,80 +45,70 @@ const AddProduct = () => {
     },
   });
 
-  const handleDelete = (i) => setTags(tags.filter((_, index) => index !== i));
-  const handleAddition = (tag) => setTags([...tags, tag]);
-
   const onSubmit = (data) => {
-    const productData = {
+    const newProduct = {
       name: data.name,
       image: data.image,
       description: data.description,
       ownerName: user?.displayName,
       ownerEmail: user?.email,
       ownerImage: user?.photoURL,
-      tags: tags.map((t) => t.text),
-      externalLink: data.link,
+      tags: tags.map((tag) => tag.text), // convert to array of strings
+      externalLink: data.externalLink,
       status: "pending",
       votes: 0,
       createdAt: new Date(),
     };
-    mutation.mutate(productData);
+
+    mutation.mutate(newProduct);
+  };
+
+  const handleDelete = (i) => {
+    setTags(tags.filter((_, index) => index !== i));
+  };
+
+  const handleAddition = (tag) => {
+    setTags([...tags, tag]);
   };
 
   return (
     <div className="max-w-3xl mx-auto p-6 bg-base-100 shadow-xl rounded-xl">
       <h2 className="text-2xl font-bold mb-6 text-center">Add New Product</h2>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-        {/* Product Name */}
+        {/* Name */}
         <div>
           <label className="label font-semibold">Product Name *</label>
           <input
             type="text"
-            placeholder="Product Name"
-            className="input input-bordered w-full"
             {...register("name", { required: true })}
+            className="input input-bordered w-full"
+            placeholder="Enter product name"
           />
-          {errors.name && <p className="text-red-500 text-sm mt-1">This field is required</p>}
+          {errors.name && <p className="text-red-500">This field is required</p>}
         </div>
 
-        {/* Product Image URL */}
+        {/* Image */}
         <div>
-          <label className="label font-semibold">Product Image URL *</label>
+          <label className="label font-semibold">Image URL *</label>
           <input
             type="text"
-            placeholder="Image URL"
-            className="input input-bordered w-full"
             {...register("image", { required: true })}
+            className="input input-bordered w-full"
+            placeholder="Enter image URL"
           />
-          {errors.image && <p className="text-red-500 text-sm mt-1">This field is required</p>}
+          {errors.image && <p className="text-red-500">This field is required</p>}
         </div>
 
         {/* Description */}
         <div>
           <label className="label font-semibold">Description *</label>
           <textarea
-            className="textarea textarea-bordered w-full"
-            rows={4}
-            placeholder="Product Description"
             {...register("description", { required: true })}
-          />
-          {errors.description && <p className="text-red-500 text-sm mt-1">This field is required</p>}
-        </div>
-
-        {/* Owner Info (Read-only) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label className="label font-semibold">Owner Name</label>
-            <input className="input input-bordered w-full" value={user?.displayName} readOnly />
-          </div>
-          <div>
-            <label className="label font-semibold">Owner Email</label>
-            <input className="input input-bordered w-full" value={user?.email} readOnly />
-          </div>
-          <div>
-            <label className="label font-semibold">Owner Image</label>
-            <input className="input input-bordered w-full" value={user?.photoURL} readOnly />
-          </div>
+            className="textarea textarea-bordered w-full"
+            rows="4"
+            placeholder="Describe your product"
+          ></textarea>
+          {errors.description && <p className="text-red-500">This field is required</p>}
         </div>
 
         {/* Tags */}
@@ -129,11 +119,11 @@ const AddProduct = () => {
             handleDelete={handleDelete}
             handleAddition={handleAddition}
             delimiters={delimiters}
-            placeholder="Add a tag and press enter"
+            placeholder="Press enter or comma to add a tag"
             classNames={{
               tagInputField: "input input-bordered w-full",
-              tag: "badge badge-info text-white m-1 px-3 py-1",
-              remove: "ml-2 cursor-pointer text-white",
+              tag: "badge badge-info px-3 py-2 m-1",
+              remove: "ml-2 text-white",
             }}
           />
         </div>
@@ -143,20 +133,23 @@ const AddProduct = () => {
           <label className="label font-semibold">External Link</label>
           <input
             type="text"
-            placeholder="Website / Landing Page URL"
+            {...register("externalLink")}
             className="input input-bordered w-full"
-            {...register("link")}
+            placeholder="Product website or demo URL"
           />
         </div>
 
-        {/* Submit Button */}
+        {/* Owner Info */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <input value={user?.displayName} className="input input-bordered w-full" readOnly />
+          <input value={user?.email} className="input input-bordered w-full" readOnly />
+          <input value={user?.photoURL} className="input input-bordered w-full" readOnly />
+        </div>
+
+        {/* Submit */}
         <div className="text-center">
-          <button
-            type="submit"
-            className="btn btn-primary px-10"
-            disabled={mutation.isPending}
-          >
-            {mutation.isPending ? "Submitting..." : "Submit"}
+          <button className="btn btn-primary px-10" type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? "Submitting..." : "Submit Product"}
           </button>
         </div>
       </form>

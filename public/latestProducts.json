@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "name": "AI Design Assistant",
+    "description": "Generate stunning UI designs with AI in minutes.",
+    "imageUrl": "https://placehold.co/100x100/6A0DAD/FFFFFF?text=AI",
+    "upvotes": 120
+  },
+  {
+    "id": 2,
+    "name": "TaskFlow Pro",
+    "description": "Intuitive project management for agile teams.",
+    "imageUrl": "https://placehold.co/100x100/6A0DAD/FFFFFF?text=TF",
+    "upvotes": 95
+  },
+  {
+    "id": 3,
+    "name": "MindMap AI",
+    "description": "Visualize your ideas and brainstorm with AI assistance.",
+    "imageUrl": "https://placehold.co/100x100/6A0DAD/FFFFFF?text=MM",
+    "upvotes": 88
+  },
+  {
+    "id": 4,
+    "name": "CodeBuddy",
+    "description": "Your personal AI coding companion for faster development.",
+    "imageUrl": "https://placehold.co/100x100/6A0DAD/FFFFFF?text=CB",
+    "upvotes": 150
+  }
+]

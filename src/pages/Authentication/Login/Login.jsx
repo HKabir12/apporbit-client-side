@@ -26,24 +26,44 @@ const Login = () => {
   };
 
   return (
-    <div className=" flex items-center justify-center px-4">
-      <div className="card bg-base-100 w-full max-w-sm shadow-2xl">
-        <div className="card-body">
-          <h1 className="text-3xl font-bold text-center mb-4">Please Login</h1>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <label className="label">Email</label>
+    <div className=" min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 to-indigo-950 p-4 font-sans ">
+      <div className="bg-gray-900 w-full max-w-sm rounded-2xl shadow-2xl p-8 transform transition-all duration-300 hover:scale-[1.01]">
+        <h1 className="text-4xl font-extrabold text-center mb-8 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">
+          Welcome Back!
+        </h1>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          {/* Email Input */}
+          <div>
+            <label
+              htmlFor="email"
+              className="block text-gray-300 text-sm font-medium mb-2"
+            >
+              Email Address
+            </label>
             <input
+              id="email"
               type="email"
               {...register("email", { required: "Email is required" })}
-              className="input input-bordered w-full"
-              placeholder="Email"
+              className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              placeholder="your@example.com"
             />
             {errors.email && (
-              <p className="text-red-500 text-sm">{errors.email.message}</p>
+              <p className="text-red-400 text-sm mt-1">
+                {errors.email.message}
+              </p>
             )}
+          </div>
 
-            <label className="label mt-2">Password</label>
+          {/* Password Input */}
+          <div>
+            <label
+              htmlFor="password"
+              className="block text-gray-300 text-sm font-medium mb-2"
+            >
+              Password
+            </label>
             <input
+              id="password"
               type="password"
               {...register("password", {
                 required: "Password is required",
@@ -52,35 +72,55 @@ const Login = () => {
                   message: "Password must be at least 6 characters",
                 },
               })}
-              className="input input-bordered w-full"
-              placeholder="Password"
+              className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              placeholder="••••••••"
             />
             {errors.password && (
-              <p className="text-red-500 text-sm">{errors.password.message}</p>
+              <p className="text-red-400 text-sm mt-1">
+                {errors.password.message}
+              </p>
             )}
-
-            <div className="text-right mt-1">
-              <a href="#" className="link link-hover text-sm">
+            <div className="text-right mt-2">
+              <a
+                href="#"
+                className="text-sm text-purple-400 hover:text-purple-300 transition-colors duration-200"
+              >
                 Forgot password?
               </a>
             </div>
+          </div>
 
-            <button type="submit" className="btn btn-primary w-full mt-4">
-              Login
-            </button>
-          </form>
+          {/* Submit Button */}
+          <button
+            type="submit"
+            className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white font-bold rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition duration-300 transform hover:-translate-y-0.5"
+          >
+            Login
+          </button>
+        </form>
 
-          <p className="text-center mt-4 text-sm">
-            New to this website?{" "}
-            <Link to="/register" className="link link-primary">
-              Register
-            </Link>
-          </p>
+        {/* Register Link */}
+        <p className="text-center mt-6 text-gray-400 text-sm">
+          New to AppOrbit?{" "}
+          <a
+            href="/register"
+            className="font-semibold text-purple-500 hover:text-purple-400 transition-colors duration-200"
+          >
+            Create an Account
+          </a>
+        </p>
 
-          <div className="divider">OR</div>
-
-          <SocialLogin />
+        {/* Divider */}
+        <div className="relative flex items-center py-5">
+          <div className="flex-grow border-t border-gray-700"></div>
+          <span className="flex-shrink mx-4 text-gray-500 text-sm">
+            Or continue with
+          </span>
+          <div className="flex-grow border-t border-gray-700"></div>
         </div>
+
+        {/* Social Login */}
+        <SocialLogin />
       </div>
     </div>
   );

@@ -7,8 +7,11 @@ import { Link } from "react-router";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import Navbar from "../../pages/shared/Navbar/Navbar";
 import Footer from "../../pages/shared/Footer/Footer";
+import useAuth from "../../hooks/useAuth";
 
 const Products = () => {
+  const { user } = useAuth();
+  // console.log("User email:", user?.email);
   const axiosSecure = useAxiosSecure();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -26,10 +29,13 @@ const Products = () => {
   const totalPages = Math.ceil((data?.total || 0) / 6);
 
   const handleUpvote = async (productId) => {
-    const userEmail = localStorage.getItem("userEmail");
+    if (!user?.email) {
+      Swal.fire("Error", "You must be logged in to upvote", "error");
+      return;
+    }
     try {
       const res = await axiosSecure.patch(`/products/upvote/${productId}`, {
-        userEmail,
+        userEmail: user.email,
       });
 
       if (res.data.modifiedCount > 0) {
@@ -48,6 +54,11 @@ const Products = () => {
   };
 
   const handleReport = async (productId) => {
+    if (!user?.email) {
+      Swal.fire("Error", "You must be logged in to report", "error");
+      return;
+    }
+
     const { value: reason } = await Swal.fire({
       title: "Report Product",
       input: "text",
@@ -59,13 +70,15 @@ const Products = () => {
     if (reason) {
       try {
         const res = await axiosSecure.patch(`/products/report/${productId}`, {
-          userEmail: localStorage.getItem("userEmail"),
+          userEmail: user.email,
           reason,
         });
+
         if (res.data.modifiedCount > 0) {
           Swal.fire("Reported!", "Product reported successfully", "success");
         }
-      } catch {
+      } catch (err) {
+        console.error(err);
         Swal.fire("Error", "Failed to report", "error");
       }
     }

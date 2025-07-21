@@ -1,16 +1,18 @@
 import React from "react";
 import { Outlet } from "react-router";
 import Navbar from "../pages/shared/Navbar/Navbar";
+import Footer from "../pages/shared/Footer/Footer";
 
 const AuthLayout = () => {
   return (
-    <div className=" bg-base-200">
+    <div className=" ">
       <Navbar></Navbar>
-      <div className="hero-content flex-col lg:flex-row-reverse">
+      <div className=" ">
         <div className="flex-1">
           <Outlet></Outlet>
         </div>
       </div>
+      <Footer></Footer>
     </div>
   );
 };

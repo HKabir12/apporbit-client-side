@@ -1,138 +1,130 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
-import Swal from 'sweetalert2';
-import { Link } from 'react-router'; // use react-router-dom
-import useAuth from '../../hooks/useAuth';
-import useAxiosSecure from '../../hooks/useAxiosSecure';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router";
+import Swal from "sweetalert2";
+import { FaArrowUp } from "react-icons/fa";
+import useAxiosSecure from "../../hooks/useAxiosSecure";
+import useAuth from "../../hooks/useAuth";
 
 const TrendingProducts = () => {
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  // Fetch trending products (top 6 by votes)
+  // Fetch top 6 products sorted by votes
   const { data: products = [], isLoading } = useQuery({
-    queryKey: ['trending-products'],
+    queryKey: ["trendingProducts"],
     queryFn: async () => {
-      const res = await axiosSecure.get('/products/trending');
-      return res.data.products; // assuming { products: [...] } response
+      const res = await axiosSecure.get("/products/trending");
+      return res.data;
     },
   });
 
-  // Mutation for voting
-  const voteMutation = useMutation({
-    mutationFn: (productId) =>
-      axiosSecure.patch(`/products/vote/${productId}`, { userEmail: user.email }),
+  // Upvote mutation
+  const upvoteMutation = useMutation({
+    mutationFn: async (id) => {
+      const res = await axiosSecure.patch(`/products/upvote/${id}`);
+      return res.data;
+    },
     onSuccess: () => {
-      Swal.fire('Success', 'Vote recorded!', 'success');
-      queryClient.invalidateQueries(['trending-products']);
-    },
-    onError: () => {
-      Swal.fire('Error', 'Failed to vote.', 'error');
+      queryClient.invalidateQueries(["trendingProducts"]);
     },
   });
 
-  // Mutation for reporting
-  const reportMutation = useMutation({
-    mutationFn: async ({ productId, reason }) =>
-      axiosSecure.patch(`/products/report/${productId}`, {
-        userEmail: user.email,
-        reason,
-      }),
-    onSuccess: () => {
-      Swal.fire('Success', 'Reported successfully!', 'success');
-      queryClient.invalidateQueries(['trending-products']);
-    },
-    onError: () => {
-      Swal.fire('Error', 'Failed to report.', 'error');
-    },
-  });
-
-  const handleVote = (productId) => {
+  const handleUpvote = (product) => {
     if (!user) {
-      Swal.fire('Login required', 'Please login to vote.', 'info');
-      return;
+      return Swal.fire("Oops!", "Please log in to vote!", "warning");
     }
-    voteMutation.mutate(productId);
+
+    if (user.email === product.ownerEmail) {
+      return Swal.fire("Oops!", "You can't vote for your own product.", "info");
+    }
+
+    if (product.voters?.includes(user.email)) {
+      return Swal.fire("Already Voted", "You have already voted!", "info");
+    }
+
+    upvoteMutation.mutate(product._id);
   };
 
-  const handleReport = async (productId) => {
-    if (!user) {
-      Swal.fire('Login required', 'Please login to report.', 'info');
-      return;
-    }
-    const { value: reason } = await Swal.fire({
-      title: 'Report Product',
-      input: 'text',
-      inputLabel: 'Reason',
-      inputPlaceholder: 'Enter reason...',
-      showCancelButton: true,
-    });
-
-    if (reason) {
-      reportMutation.mutate({ productId, reason });
-    }
-  };
-
-  if (isLoading) return <p className="text-center">Loading...</p>;
+  if (isLoading) {
+    return (
+      <div className="text-center py-10">Loading Trending Products...</div>
+    );
+  }
 
   return (
-    <section className="my-10 max-w-6xl mx-auto px-4">
-      <h2 className="text-3xl font-bold mb-6">🔥 Trending Products</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {products.length === 0 && <p>No trending products found.</p>}
+    <section className="max-w-7xl mx-auto px-4 py-10">
+      <h2 className="text-3xl font-bold mb-8 text-center">
+        🔥 Trending Products
+      </h2>
 
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {products.map((product) => (
-          <motion.div
+          <div
             key={product._id}
-            whileHover={{ scale: 1.02 }}
-            className="card bg-base-100 shadow-xl border"
+            className="card bg-base-100 shadow-xl rounded-2xl"
           >
             <figure>
-              <img src={product.image} alt={product.name} className="h-48 w-full object-cover" />
+              <img
+                src={product.image}
+                alt={product.name}
+                className="w-full h-48 object-cover rounded-t-2xl"
+              />
             </figure>
-            <div className="card-body">
-              <h2 className="card-title text-lg">{product.name}</h2>
-              <p className="text-sm text-gray-600">{product.description}</p>
+            <div className="card-body space-y-2">
+              <div className="flex items-center gap-3">
+                <img
+                  src={product.ownerImage}
+                  alt={product.ownerName}
+                  className="w-10 h-10 rounded-full object-cover"
+                />
+                <div>
+                  <p className="font-semibold">{product.ownerName}</p>
+                  <p className="text-sm text-gray-500">{product.ownerEmail}</p>
+                </div>
+              </div>
 
-              <div className="flex gap-2 flex-wrap mt-2">
-                {product.tags?.map((tag, i) => (
-                  <span key={i} className="badge badge-secondary">
+              <h3 className="text-xl font-bold mt-2">{product.name}</h3>
+              <p className="text-sm">{product.description}</p>
+
+              <div className="flex flex-wrap gap-2">
+                {product.tags.map((tag, i) => (
+                  <span key={i} className="badge badge-outline text-xs">
                     {tag}
                   </span>
                 ))}
               </div>
 
-              <p className="text-xs mt-2">
-                By: {product.ownerName} | Votes: {product.votes}
-              </p>
+              <div className="flex justify-between items-center mt-4">
+                <a
+                  href={product.externalLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link text-blue-500"
+                >
+                  Visit Site
+                </a>
 
-              <div className="card-actions mt-4 justify-between">
                 <button
-                  className="btn btn-primary btn-sm"
-                  onClick={() => handleVote(product._id)}
+                  onClick={() => handleUpvote(product)}
+                  className="btn btn-sm btn-outline flex items-center gap-1"
                   disabled={
-                    product.ownerEmail === user?.email || product.voters?.includes(user?.email)
+                    user?.email === product.ownerEmail ||
+                    product.voters?.includes(user?.email)
                   }
                 >
-                  Upvote
-                </button>
-                <button className="btn btn-outline btn-sm" onClick={() => handleReport(product._id)}>
-                  Report
+                  <FaArrowUp />
+                  {product.votes}
                 </button>
               </div>
-
-              <Link to={`/product/${product._id}`} className="btn btn-link mt-2 text-left px-0">
-                View Details →
-              </Link>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
 
       <div className="text-center mt-8">
-        <Link to="/products">
-          <button className="btn btn-accent btn-wide">Show All Products</button>
+        <Link to="/products" className="btn btn-primary">
+          Show All Products
         </Link>
       </div>
     </section>
