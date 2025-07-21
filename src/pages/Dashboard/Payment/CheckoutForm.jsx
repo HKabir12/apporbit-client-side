@@ -1,156 +1,195 @@
+import { CardElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { useEffect, useState } from "react";
-import { useStripe, useElements, CardElement } from "@stripe/react-stripe-js";
-import { toast } from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
-import { useMutation } from "@tanstack/react-query";
+import Swal from "sweetalert2";
 
-const CheckoutForm = ({ onSuccess }) => {
+import toast from "react-hot-toast";
+import useAuth from "../../../hooks/useAuth";
+
+const CheckoutForm = () => {
   const stripe = useStripe();
   const elements = useElements();
-  const axiosSecure = useAxiosSecure();
+  const [axiosSecure] = useAxiosSecure();
+  const { user } = useAuth();
 
-  const baseAmount = 2000; // $20.00 in cents
+  const [price, setPrice] = useState(1000); // base price: 1000 BDT
   const [clientSecret, setClientSecret] = useState("");
-  const [processing, setProcessing] = useState(false);
-  const [error, setError] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [discountPercent, setDiscountPercent] = useState(0);
+  const [discountedAmount, setDiscountedAmount] = useState(price);
+  const [transactionId, setTransactionId] = useState("");
 
-  const discountedAmount = Math.floor(
-    baseAmount - (baseAmount * discountPercent) / 100
-  );
-
-  // ❶ Generate clientSecret when component mounts or discount changes
+  // Create Payment Intent
   useEffect(() => {
+    if (discountedAmount <= 0) return;
+
     axiosSecure
       .post("/create-payment-intent", { price: discountedAmount / 100 })
       .then((res) => setClientSecret(res.data.clientSecret))
       .catch(() => toast.error("Failed to create payment intent"));
-  }, [axiosSecure, discountPercent]);
+  }, [axiosSecure, discountedAmount]);
 
-  // ❷ Handle Coupon Apply with TanStack Query Mutation
-  const couponMutation = useMutation({
-    mutationFn: async (code) => {
-      const res = await axiosSecure.get(`/coupons/validate/${code}`);
-      return res.data;
-    },
-    onSuccess: (data) => {
-      setDiscountPercent(parseFloat(data.discount));
-      toast.success(`Coupon applied! ${data.discount}% off`);
-    },
-    onError: () => {
+  // Handle Coupon Apply
+  const handleApplyCoupon = async () => {
+    try {
+      const res = await axiosSecure.get(`/coupons/validate/${couponCode}`);
+      const { percent } = res.data;
+
+      const discount = (price * percent) / 100;
+      const newAmount = price - discount;
+
+      setDiscountPercent(percent);
+      setDiscountedAmount(newAmount);
+
+      toast.success(`Coupon applied! You got ${percent}% off.`);
+    } catch (error) {
+      console.error(error);
+      toast.error("Invalid coupon code.");
       setDiscountPercent(0);
-      toast.error("Invalid or expired coupon");
-    },
-  });
-
-  const handleApplyCoupon = () => {
-    if (!couponCode) return toast.error("Please enter a coupon code");
-    couponMutation.mutate(couponCode);
+      setDiscountedAmount(price);
+    }
   };
 
-  // ❸ Handle Stripe Payment Submission
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!stripe || !elements || !clientSecret) return;
+  // Handle Payment Submission
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-    setProcessing(true);
-    setError("");
+    if (!stripe || !elements) return;
 
     const card = elements.getElement(CardElement);
-    if (!card) {
-      setError("Card details not found.");
-      setProcessing(false);
+    if (!card) return;
+
+    const { error, paymentMethod } = await stripe.createPaymentMethod({
+      type: "card",
+      card,
+    });
+
+    if (error) {
+      toast.error(error.message);
       return;
     }
 
-    const { error: methodError, paymentMethod } =
-      await stripe.createPaymentMethod({
-        type: "card",
-        card,
-      });
-
-    if (methodError) {
-      setError(methodError.message);
-      setProcessing(false);
-      return;
-    }
-
-    const { error: confirmError, paymentIntent } =
+    const { paymentIntent, error: confirmError } =
       await stripe.confirmCardPayment(clientSecret, {
-        payment_method: paymentMethod.id,
+        payment_method: {
+          card,
+          billing_details: {
+            name: user?.displayName || "anonymous",
+            email: user?.email || "unknown@example.com",
+          },
+        },
       });
 
     if (confirmError) {
-      setError(confirmError.message);
-      setProcessing(false);
+      toast.error(confirmError.message);
       return;
     }
 
     if (paymentIntent.status === "succeeded") {
-      toast.success("Payment successful!");
-      onSuccess(); // Notify parent
-    } else {
-      toast.error("Payment failed");
-    }
+      setTransactionId(paymentIntent.id);
 
-    setProcessing(false);
+      const paymentData = {
+        email: user?.email,
+        transactionId: paymentIntent.id,
+        amount: discountedAmount / 100,
+        date: new Date(),
+        couponCode,
+        discountPercent,
+        status: "paid",
+      };
+
+      const res = await axiosSecure.post("/payments", paymentData);
+
+      if (res.data.status === "success") {
+        Swal.fire({
+          icon: "success",
+          title: "Payment Successful!",
+          text: "You are now verified!",
+          timer: 2000,
+          showConfirmButton: false,
+        });
+
+        // Optional: refresh user info
+        // window.location.reload();
+      }
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 max-w-lg mx-auto">
-      {/* Coupon Input */}
-      <div className="flex items-center gap-2">
-        <input
-          type="text"
-          placeholder="Enter coupon code"
-          value={couponCode}
-          onChange={(e) => setCouponCode(e.target.value)}
-          className="input input-bordered w-full"
-          disabled={processing}
-        />
-        <button
-          type="button"
-          onClick={handleApplyCoupon}
-          disabled={processing || couponMutation.isLoading}
-          className="btn btn-sm btn-primary"
-        >
-          {couponMutation.isLoading ? "Checking..." : "Apply"}
-        </button>
-      </div>
+    <div className="max-w-xl mx-auto bg-white dark:bg-gray-900 rounded-xl p-6 shadow-xl">
+      <h2 className="text-2xl font-bold text-center mb-4 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">
+        Checkout Form
+      </h2>
 
-      {/* Stripe Card Element */}
-      <div className="border border-gray-300 rounded p-4">
-        <CardElement
-          options={{
-            style: {
-              base: {
-                fontSize: "16px",
-                color: "#333",
-                "::placeholder": { color: "#999" },
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="label">
+            <span className="text-lg font-semibold">Coupon Code</span>
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={couponCode}
+              onChange={(e) => setCouponCode(e.target.value)}
+              className="input input-bordered w-full"
+              placeholder="Enter coupon code"
+            />
+            <button
+              type="button"
+              onClick={handleApplyCoupon}
+              className="btn btn-primary"
+            >
+              Apply
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p className="text-lg font-medium">
+            Original Price: ৳{price / 100}
+          </p>
+          {discountPercent > 0 && (
+            <p className="text-green-500">
+              Discount: {discountPercent}% → ৳{discountedAmount / 100}
+            </p>
+          )}
+        </div>
+
+        <div className="border rounded-md p-4 bg-white dark:bg-gray-800">
+          <CardElement
+            options={{
+              style: {
+                base: {
+                  fontSize: "16px",
+                  color: "#ffffff",
+                  "::placeholder": {
+                    color: "#a0aec0",
+                  },
+                },
+                invalid: {
+                  color: "#e53e3e",
+                },
               },
-              invalid: { color: "#e53935" },
-            },
-          }}
-        />
-      </div>
+            }}
+          />
+        </div>
 
-      {/* Error display */}
-      {error && <p className="text-red-500 text-sm">{error}</p>}
+        <button
+          type="submit"
+          disabled={!stripe || !clientSecret}
+          className="btn btn-accent w-full"
+        >
+          Pay ৳{discountedAmount / 100}
+        </button>
+      </form>
 
-      {/* Payment Button */}
-      <button
-        type="submit"
-        disabled={!stripe || processing}
-        className={`btn btn-block bg-purple-600 hover:bg-purple-700 text-white ${
-          processing && "opacity-50 cursor-not-allowed"
-        }`}
-      >
-        {processing
-          ? "Processing..."
-          : `Pay $${(discountedAmount / 100).toFixed(2)}`}
-      </button>
-    </form>
+      {transactionId && (
+        <div className="mt-4 text-green-500 text-center">
+          <p>Transaction ID:</p>
+          <p className="font-mono">{transactionId}</p>
+        </div>
+      )}
+    </div>
   );
 };
 
