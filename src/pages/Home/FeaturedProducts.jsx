@@ -1,22 +1,17 @@
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useAuth from "../../hooks/useAuth";
-import toast from "react-hot-toast";
-import useAxiosSecure from "../../hooks/useAxiosSecure";
+
 import { motion } from "framer-motion";
 import useAxios from "../../hooks/useAxios";
+import Swal from "sweetalert2";
 
 const FeaturedProducts = () => {
   const { user } = useAuth();
-  const navigate = useNavigate();
-  const axiosSecure = useAxiosSecure();
+
   const axiosPublic = useAxios();
   const queryClient = useQueryClient();
-  const {
-    data: products = [],
-    isLoading,
-    isError,
-  } = useQuery({
+  const { data: products = [], isLoading } = useQuery({
     queryKey: ["featured-products"],
     queryFn: async () => {
       const res = await axiosPublic.get("/products/featured");
@@ -25,55 +20,119 @@ const FeaturedProducts = () => {
       );
     },
   });
-  const voteMutation = useMutation({
-    mutationFn: async (productId) => {
-      return axiosSecure.patch(`/products/vote/${productId}`, {
-        voter: user.email,
+  const upvoteMutation = useMutation({
+    mutationFn: async (id) => {
+      const res = await axiosPublic.patch(`/products/upvote/${id}`, {
+        userEmail: user.email,
       });
+      return res.data;
     },
-    onSuccess: (data) => {
-      if (data.data.modifiedCount > 0) {
-        toast.success("Voted!");
-        queryClient.invalidateQueries({ queryKey: ["featured-products"] });
+    onSuccess: (data, id) => {
+      console.log(id);
+      if (data.modifiedCount > 0) {
+        queryClient.invalidateQueries(["trendingProducts"]);
+        Swal.fire({
+          icon: "success",
+          title: "Success!",
+          text: "You upvoted this product!",
+          customClass: {
+            popup: "rounded-xl shadow-lg bg-gray-900 text-white",
+            title: "text-2xl font-bold text-green-400",
+            htmlContainer: "text-lg text-gray-300",
+            confirmButton:
+              "bg-gradient-to-r from-purple-600 to-indigo-700 text-white rounded-lg px-6 py-2 hover:from-purple-700 hover:to-indigo-800",
+          },
+        });
       } else {
-        toast.error("Already voted!");
+        Swal.fire({
+          icon: "info",
+          title: "Oops!",
+          text: "You cannot upvote again or your own product!",
+          customClass: {
+            popup: "rounded-xl shadow-lg bg-gray-900 text-white",
+            title: "text-2xl font-bold text-blue-400",
+            htmlContainer: "text-lg text-gray-300",
+            confirmButton:
+              "bg-gradient-to-r from-purple-600 to-indigo-700 text-white rounded-lg px-6 py-2 hover:from-purple-700 hover:to-indigo-800",
+          },
+        });
       }
     },
-    onError: () => {
-      toast.error("Voting failed.");
+    onError: (error) => {
+      console.error("Upvote failed:", error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text:
+          "Upvote failed: " +
+          (error.response?.data?.message || error.message || "Unknown error"),
+        customClass: {
+          popup: "rounded-xl shadow-lg bg-gray-900 text-white",
+          title: "text-2xl font-bold text-red-400",
+          htmlContainer: "text-lg text-gray-300",
+          confirmButton:
+            "bg-red-600 text-white rounded-lg px-6 py-2 hover:bg-red-700",
+        },
+      });
     },
   });
 
-  const handleVote = (product) => {
+  const handleUpvote = (product) => {
     if (!user) {
-      toast.error("Please login to vote.");
-      return navigate("/login");
+      return Swal.fire({
+        icon: "info",
+        title: "Login Required",
+        text: "Please log in to vote!",
+        customClass: {
+          popup: "rounded-xl shadow-lg bg-gray-900 text-white",
+          title: "text-2xl font-bold text-blue-400",
+          htmlContainer: "text-lg text-gray-300",
+          confirmButton:
+            "bg-gradient-to-r from-purple-600 to-indigo-700 text-white rounded-lg px-6 py-2 hover:from-purple-700 hover:to-indigo-800",
+        },
+      });
     }
 
-    if (product.ownerEmail === user.email) {
-      toast.error("You cannot vote for your own product.");
-      return;
+    if (user.email === product.ownerEmail) {
+      return Swal.fire({
+        icon: "info",
+        title: "Oops!",
+        text: "You can't vote for your own product.",
+        customClass: {
+          popup: "rounded-xl shadow-lg bg-gray-900 text-white",
+          title: "text-2xl font-bold text-blue-400",
+          htmlContainer: "text-lg text-gray-300",
+          confirmButton:
+            "bg-gradient-to-r from-purple-600 to-indigo-700 text-white rounded-lg px-6 py-2 hover:from-purple-700 hover:to-indigo-800",
+        },
+      });
     }
 
-    voteMutation.mutate(product._id);
+    if (product.voters?.includes(user.email)) {
+      return Swal.fire({
+        icon: "info",
+        title: "Already Voted",
+        text: "You have already voted for this product!",
+        customClass: {
+          popup: "rounded-xl shadow-lg bg-gray-900 text-white",
+          title: "text-2xl font-bold text-blue-400",
+          htmlContainer: "text-lg text-gray-300",
+          confirmButton:
+            "bg-gradient-to-r from-purple-600 to-indigo-700 text-white rounded-lg px-6 py-2 hover:from-purple-700 hover:to-indigo-800",
+        },
+      });
+    }
+
+    upvoteMutation.mutate(product._id);
   };
 
   if (isLoading) {
     return (
-      <div className="text-center py-10 text-xl">
-        Loading featured products...
+      <div className="min-h-screen flex items-center justify-center bg-gray-950 text-gray-400 font-sans">
+        <p className="text-xl">Loading Trending Products...</p>
       </div>
     );
   }
-
-  if (isError) {
-    return (
-      <div className="text-center text-red-500 py-10">
-        Error loading products.
-      </div>
-    );
-  }
-
   return (
     <section className="my-10 px-4">
       <section className="relative w-full py-20 px-4 overflow-hidden bg-black items-center justify-center rounded-xl">
@@ -165,7 +224,7 @@ const FeaturedProducts = () => {
 
                 <div className="flex justify-between items-center mt-4 flex-shrink-0">
                   <button
-                    onClick={() => handleVote(product)}
+                    onClick={() => handleUpvote(product)}
                     className="flex items-center space-x-2 bg-purple-700 hover:bg-purple-800 text-white font-semibold py-2 px-4 rounded-full transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-75"
                     disabled={!user || product.ownerEmail === user.email}
                   >
