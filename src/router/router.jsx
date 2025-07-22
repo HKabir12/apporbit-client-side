@@ -19,6 +19,8 @@ import ReportedContent from "../pages/Dashboard/ReportedContent/ReportedContent"
 import Statistics from "../pages/Dashboard/Admin/Statistics";
 import ManageUsers from "../pages/Dashboard/Admin/ManageUsers";
 import ManageCoupons from "../pages/Dashboard/Admin/ManageCoupons";
+import AdminRoute from "../routes/AdminRoute";
+import ModeratorRoute from "../routes/ModeratorRoute";
 
 const router = createBrowserRouter([
   {
@@ -68,41 +70,75 @@ const router = createBrowserRouter([
         Component: UpdateProduct,
       },
       { path: "profile", Component: MyProfile },
+      //moderator
       {
         path: "review-queue",
-        Component: ReviewQueue,
+        element: (
+          <ModeratorRoute>
+            {" "}
+            <ReviewQueue></ReviewQueue>{" "}
+          </ModeratorRoute>
+        ),
       },
       {
         path: "reported",
-        Component: ReportedContent,
+        element: (
+          <ModeratorRoute>
+            {" "}
+            <ReportedContent></ReportedContent>{" "}
+          </ModeratorRoute>
+        ),
       },
       //admin
       {
         path: "stats",
-        Component: Statistics,
+        element: (
+          <AdminRoute>
+            <Statistics></Statistics>{" "}
+          </AdminRoute>
+        ),
       },
       {
         path: "users",
-        Component: ManageUsers,
+        element: (
+          <AdminRoute>
+            {" "}
+            <ManageUsers></ManageUsers>{" "}
+          </AdminRoute>
+        ),
       },
       {
         path: "coupons",
-        Component: ManageCoupons,
+        element: (
+          <AdminRoute>
+            {" "}
+            <ManageCoupons></ManageCoupons>{" "}
+          </AdminRoute>
+        ),
       },
     ],
   },
-  {
-    path: "product/:id",
-    Component: ProductDetails,
-  },
+  // {
+  //   path: "product/:id",
+  //   Component: ProductDetails,
+  // },
   {
     path: "/products",
-    element:(
-      < PrivateRoute>
-      < Products></Products>
+    element: (
+      <PrivateRoute>
+        <Products></Products>
       </PrivateRoute>
-    )
+    ),
   },
+  {
+    path: "/product/:id",
+    element: (
+      <PrivateRoute>
+        <ProductDetails />
+      </PrivateRoute>
+    ),
+  },
+
   {
     path: "*",
     Component: ErrorPage,

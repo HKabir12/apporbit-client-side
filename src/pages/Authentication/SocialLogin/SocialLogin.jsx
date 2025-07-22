@@ -15,10 +15,9 @@ const SocialLogin = () => {
       .then(async (result) => {
         const user = result.user;
         console.log(result.user);
-        // update userinfo in the database
         const userInfo = {
           email: user.email,
-          role: "user", // default role
+          role: "user", 
           created_at: new Date().toISOString(),
           last_log_in: new Date().toISOString(),
         };

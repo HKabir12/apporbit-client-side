@@ -154,7 +154,6 @@ const UpdateProduct = () => {
           Update Product
         </h2>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          {/* Product Name */}
           <div>
             <label
               htmlFor="productName"
@@ -176,7 +175,6 @@ const UpdateProduct = () => {
             )}
           </div>
 
-          {/* Image URL */}
           <div>
             <label
               htmlFor="imageUrl"
@@ -195,8 +193,6 @@ const UpdateProduct = () => {
               <p className="text-red-400 text-sm mt-1">Image URL is required</p>
             )}
           </div>
-
-          {/* Description */}
           <div>
             <label
               htmlFor="description"
@@ -244,7 +240,6 @@ const UpdateProduct = () => {
             />
           </div>
 
-          {/* External Link */}
           <div>
             <label
               htmlFor="externalLink"
@@ -261,7 +256,6 @@ const UpdateProduct = () => {
             />
           </div>
 
-          {/* Submit Button */}
           <div className="text-center pt-4">
             <button
               className="px-10 py-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white font-bold rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition duration-300 transform hover:-translate-y-0.5"

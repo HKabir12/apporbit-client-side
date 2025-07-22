@@ -22,7 +22,6 @@ const CouponSlider = () => {
 
   return (
     <section className="my-16 px-4 max-w-screen-xl mx-auto font-sans">
-      {/* Header Section */}
       <div className="relative bg-gradient-to-r from-purple-800 to-indigo-900 text-white rounded-2xl shadow-2xl p-8 text-center mb-12 overflow-hidden">
         <div className="absolute inset-0 transform -skew-x-12 bg-purple-700 opacity-40" />
         <div className="absolute inset-0 transform skew-x-12 bg-indigo-800 opacity-40" />
@@ -35,8 +34,6 @@ const CouponSlider = () => {
           </p>
         </div>
       </div>
-
-      {/* Coupon Cards Swiper */}
       <Swiper
         slidesPerView={1}
         spaceBetween={30}
@@ -55,12 +52,10 @@ const CouponSlider = () => {
           <SwiperSlide key={coupon._id}>
             <div className="flex justify-center">
               <div className="w-full max-w-md bg-gradient-to-br from-purple-700 to-indigo-800 text-white rounded-xl shadow-2xl p-6 flex flex-col text-center relative overflow-hidden border border-purple-600 transition-transform duration-300 hover:scale-105">
-                {/* Badge */}
+                
                 <div className="absolute top-3 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-yellow-400 text-gray-900 text-xs font-bold px-3 py-1 rounded-full shadow-md uppercase tracking-wider">
                   Coupon Code
                 </div>
-
-                {/* Code and Description */}
                 <div className="mt-6 mb-4">
                   <h3 className="text-3xl font-bold">{coupon.code}</h3>
                   <p className="text-gray-300 text-sm mt-2">
@@ -68,13 +63,11 @@ const CouponSlider = () => {
                   </p>
                 </div>
 
-                {/* Discount */}
                 <div className="bg-white text-purple-800 text-3xl font-bold px-6 py-2 rounded-lg shadow-inner mb-2 mx-auto">
                   ${coupon.discount}
                 </div>
                 <p className="text-gray-300 text-sm mb-4">Discount Amount</p>
 
-                {/* Expiry */}
                 <p className="text-gray-300 font-semibold mb-6">
                   Expiry:{" "}
                   {new Date(coupon.expiry).toLocaleDateString(undefined, {
@@ -83,8 +76,6 @@ const CouponSlider = () => {
                     day: "numeric",
                   })}
                 </p>
-
-                {/* Footer */}
                 <p className="text-gray-400 text-xs mt-auto">
                   Use this coupon to unlock amazing deals before it expires!
                 </p>

@@ -6,7 +6,7 @@ import SocialLogin from "../SocialLogin/SocialLogin";
 import axios from "axios";
 import useAxios from "../../../hooks/useAxios";
 import { UploadCloud } from "lucide-react";
-
+import Swal from "sweetalert2";
 const Register = () => {
   const {
     register,
@@ -23,13 +23,16 @@ const Register = () => {
 
   const onSubmit = (data) => {
     if (!profilePic) {
-      alert("Please upload a profile picture.");
+      Swal.fire({
+        icon: "warning",
+        title: "Profile picture required!",
+        text: "Please upload a profile image before proceeding.",
+      });
       return;
     }
 
     createUser(data.email, data.password)
-      .then(async (result) => {
-        console.log(result);
+      .then(async () => {
         const userInfo = {
           email: data.email,
           role: "user",
@@ -44,10 +47,22 @@ const Register = () => {
         };
         await updateUserProfile(userProfile);
 
+        Swal.fire({
+          icon: "success",
+          title: "Registration Successful!",
+          showConfirmButton: false,
+          timer: 1500,
+        });
+
         navigate(from);
       })
       .catch((error) => {
         console.error(error);
+        Swal.fire({
+          icon: "error",
+          title: "Registration Failed!",
+          text: error.message,
+        });
       });
   };
 
@@ -60,11 +75,23 @@ const Register = () => {
     const imagUploadUrl = `https://api.imgbb.com/1/upload?key=${
       import.meta.env.VITE_image_upload_key
     }`;
+
     try {
       const res = await axios.post(imagUploadUrl, formData);
       setProfilePic(res.data.data.url);
+      Swal.fire({
+        icon: "success",
+        title: "Image Uploaded!",
+        showConfirmButton: false,
+        timer: 1200,
+      });
     } catch (err) {
       console.error("Image upload failed", err);
+      Swal.fire({
+        icon: "error",
+        title: "Upload Failed",
+        text: "Something went wrong while uploading the image.",
+      });
     } finally {
       setUploading(false);
     }

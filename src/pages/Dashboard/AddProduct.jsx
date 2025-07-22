@@ -143,7 +143,6 @@ const AddProduct = () => {
             )}
           </div>
 
-          {/* Image URL */}
           <div>
             <label
               htmlFor="imageUrl"
@@ -153,7 +152,7 @@ const AddProduct = () => {
             </label>
             <input
               id="imageUrl"
-              type="url" // Use type="url" for image URLs
+              type="url"
               {...register("image", { required: true })}
               className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
               placeholder="e.g., https://example.com/product-image.jpg"
@@ -163,7 +162,6 @@ const AddProduct = () => {
             )}
           </div>
 
-          {/* Description */}
           <div>
             <label
               htmlFor="description"
@@ -185,7 +183,6 @@ const AddProduct = () => {
             )}
           </div>
 
-          {/* Tags */}
           <div>
             <label
               htmlFor="tags"
@@ -200,7 +197,7 @@ const AddProduct = () => {
               delimiters={delimiters}
               placeholder="e.g., AI, productivity, design"
               classNames={{
-                root: "relative", // Needed for proper positioning
+                root: "relative",
                 tagInputField:
                   "input input-bordered w-full !bg-gray-800 !border-gray-700 !text-white !placeholder-gray-500 focus:!outline-none focus:!ring-2 focus:!ring-purple-500",
                 selected:
@@ -211,7 +208,6 @@ const AddProduct = () => {
             />
           </div>
 
-          {/* External Link */}
           <div>
             <label
               htmlFor="externalLink"
@@ -221,14 +217,13 @@ const AddProduct = () => {
             </label>
             <input
               id="externalLink"
-              type="url" // Use type="url" for links
+              type="url"
               {...register("externalLink")}
               className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
               placeholder="e.g., https://yourproduct.com"
             />
           </div>
 
-          {/* Owner Info (Read-only) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-gray-300 text-sm font-medium mb-2">
@@ -262,7 +257,6 @@ const AddProduct = () => {
             </div>
           </div>
 
-          {/* Submit Button */}
           <div className="text-center pt-4">
             <button
               className="px-10 py-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white font-bold rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition duration-300 transform hover:-translate-y-0.5"

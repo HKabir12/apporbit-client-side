@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import { Edit, Trash2, PlusCircle } from "lucide-react"; // Lucide icons
+import { Edit, Trash2, PlusCircle } from "lucide-react";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
 const ManageCoupons = () => {
@@ -149,7 +149,6 @@ const ManageCoupons = () => {
   };
 
   const onSubmit = (data) => {
-    // Ensure discount is a number
     data.discount = Number(data.discount);
     if (editingCoupon) {
       updateCoupon.mutate({ id: editingCoupon._id, data });
@@ -161,7 +160,6 @@ const ManageCoupons = () => {
   const handleEdit = (coupon) => {
     setEditingCoupon(coupon);
     setValue("code", coupon.code);
-    // Format date for input type="date" (YYYY-MM-DD)
     setValue("expiry", coupon.expiry ? coupon.expiry.slice(0, 10) : "");
     setValue("description", coupon.description);
     setValue("discount", coupon.discount);
@@ -179,8 +177,6 @@ const ManageCoupons = () => {
       <h2 className="text-4xl font-extrabold mb-8 text-center text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">
         🏷️ Manage Coupons
       </h2>
-
-      {/* Coupon Add/Edit Form */}
       <div className="bg-gray-800 rounded-xl shadow-lg p-6 mb-8 max-w-xl mx-auto">
         <h3 className="text-2xl font-bold mb-5 text-center text-white">
           {editingCoupon ? "Edit Coupon" : "Add New Coupon"}

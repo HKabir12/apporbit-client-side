@@ -2,7 +2,11 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router";
 import SocialLogin from "../SocialLogin/SocialLogin";
-import useAuth from "../../../hooks/useAuth"; // Custom hook for auth (must handle signIn)
+import useAuth from "../../../hooks/useAuth";
+
+import Swal from "sweetalert2";
+import withReactContent from "sweetalert2-react-content";
+const MySwal = withReactContent(Swal);
 
 const Login = () => {
   const {
@@ -10,23 +14,44 @@ const Login = () => {
     handleSubmit,
     formState: { errors },
   } = useForm();
-  const { signIn } = useAuth(); // Custom hook to call Firebase signInWithEmailAndPassword
+
+  const { signIn } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const from = location.state?.from?.pathname || "/";
+  const from = location.state?.from || "/";
 
   const onSubmit = async (data) => {
     try {
       const result = await signIn(data.email, data.password);
-      console.log(" Login success", result.user);
+      console.log("Login success", result.user);
+
+      
+      await MySwal.fire({
+        icon: "success",
+        title: "Login Successful",
+        text: `Welcome back, ${result.user.displayName || "User"}!`,
+        timer: 2000,
+        showConfirmButton: false,
+      });
+
+
       navigate(from, { replace: true });
     } catch (error) {
-      console.error(" Login failed", error.message);
+      console.error("Login failed", error.message);
+
+      
+      MySwal.fire({
+        icon: "error",
+        title: "Login Failed",
+        text: error.message,
+      });
+
+      
     }
   };
 
   return (
-    <div className=" min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 to-indigo-950 p-4 font-sans ">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 to-indigo-950 p-4 font-sans">
       <div className="bg-gray-900 w-full max-w-sm rounded-2xl shadow-2xl p-8 transform transition-all duration-300 hover:scale-[1.01]">
         <h1 className="text-4xl font-extrabold text-center mb-8 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">
           Welcome Back!
@@ -102,12 +127,12 @@ const Login = () => {
         {/* Register Link */}
         <p className="text-center mt-6 text-gray-400 text-sm">
           New to AppOrbit?{" "}
-          <a
-            href="/register"
+          <Link
+            to="/register"
             className="font-semibold text-purple-500 hover:text-purple-400 transition-colors duration-200"
           >
             Create an Account
-          </a>
+          </Link>
         </p>
 
         {/* Divider */}

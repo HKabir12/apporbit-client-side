@@ -1,11 +1,10 @@
-// src/components/ExtraSections/CommunityStats.jsx
 import React, { useEffect, useState } from "react";
 
 const CommunityStats = () => {
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
-    fetch("/communityStats.json") // Place this file in `public/`
+    fetch("/communityStats.json")
       .then((res) => res.json())
       .then((data) => setStats(data));
   }, []);

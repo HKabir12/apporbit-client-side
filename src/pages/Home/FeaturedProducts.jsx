@@ -10,8 +10,6 @@ const FeaturedProducts = () => {
   const navigate = useNavigate();
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
-
-  // ✅ Fetch featured products with TanStack Query
   const { data: products = [], isLoading, isError } = useQuery({
     queryKey: ["featured-products"],
     queryFn: async () => {
@@ -19,8 +17,6 @@ const FeaturedProducts = () => {
       return res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     },
   });
-
-  // ✅ Mutation for voting
   const voteMutation = useMutation({
     mutationFn: async (productId) => {
       return axiosSecure.patch(`/products/vote/${productId}`, {
@@ -54,7 +50,6 @@ const FeaturedProducts = () => {
     voteMutation.mutate(product._id);
   };
 
-  // 🔄 Loading/Error states
   if (isLoading) {
     return <div className="text-center py-10 text-xl">Loading featured products...</div>;
   }

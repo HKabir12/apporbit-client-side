@@ -3,7 +3,6 @@ import { Link } from "react-router";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 import { Copy } from "lucide-react";
-// import useAxiosPublic from "../../hooks/useAxiosPublic";
 import "swiper/css";
 import "swiper/css/autoplay";
 import toast from "react-hot-toast";
@@ -35,16 +34,20 @@ const Home = () => {
 
   return (
     <div>
-      {/* Hero Section */}
       <section className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white py-20 text-center">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4">Welcome to AppOrbit</h1>
-        <p className="text-lg md:text-xl mb-6">Discover & promote top-notch products!</p>
-        <Link to="/products" className="btn btn-outline text-white border-white">
+        <h1 className="text-4xl md:text-5xl font-bold mb-4">
+          Welcome to AppOrbit
+        </h1>
+        <p className="text-lg md:text-xl mb-6">
+          Discover & promote top-notch products!
+        </p>
+        <Link
+          to="/products"
+          className="btn btn-outline text-white border-white"
+        >
           Explore Products
         </Link>
       </section>
-
-      {/* Featured Products */}
       <section className="py-16 px-4 lg:px-16">
         <h2 className="text-3xl font-bold mb-8 text-center text-gray-800 dark:text-white">
           🌟 Featured Products
@@ -60,7 +63,9 @@ const Home = () => {
                 alt={product.name}
                 className="w-full h-48 object-cover rounded-lg mb-4"
               />
-              <h3 className="text-xl font-bold text-indigo-600 dark:text-indigo-400">{product.name}</h3>
+              <h3 className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+                {product.name}
+              </h3>
               <p className="text-sm text-gray-600 dark:text-gray-300 my-2">
                 {product.tags?.slice(0, 3).join(", ")}
               </p>
@@ -75,7 +80,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Coupons Slider */}
       <section className="py-16 px-4 lg:px-16 bg-gray-100 dark:bg-gray-900">
         <h2 className="text-3xl font-bold text-center mb-8 text-gray-800 dark:text-white">
           🔥 Trending Coupons
@@ -106,7 +110,9 @@ const Home = () => {
                   <p className="mb-1">{coupon.description}</p>
                 </div>
                 <div>
-                  <p className="text-lg font-semibold">💸 {coupon.discount}% OFF</p>
+                  <p className="text-lg font-semibold">
+                    💸 {coupon.discount}% OFF
+                  </p>
                   <p className="text-sm">
                     Expires on:{" "}
                     {new Date(coupon.expiry).toLocaleDateString(undefined, {
@@ -121,10 +127,10 @@ const Home = () => {
           ))}
         </Swiper>
       </section>
-
-      {/* How It Works Section (Extra 1) */}
       <section className="py-16 px-4 lg:px-16 bg-white dark:bg-gray-800 text-gray-800 dark:text-white">
-        <h2 className="text-3xl font-bold text-center mb-10">🚀 How AppOrbit Works</h2>
+        <h2 className="text-3xl font-bold text-center mb-10">
+          🚀 How AppOrbit Works
+        </h2>
         <div className="grid md:grid-cols-3 gap-8">
           <div className="card bg-base-200 dark:bg-gray-700 p-6 rounded-xl text-center">
             <h3 className="text-xl font-bold mb-2">1. Discover Products</h3>
@@ -132,25 +138,37 @@ const Home = () => {
           </div>
           <div className="card bg-base-200 dark:bg-gray-700 p-6 rounded-xl text-center">
             <h3 className="text-xl font-bold mb-2">2. Vote & Review</h3>
-            <p>Upvote your favorites and share your experience by writing reviews.</p>
+            <p>
+              Upvote your favorites and share your experience by writing
+              reviews.
+            </p>
           </div>
           <div className="card bg-base-200 dark:bg-gray-700 p-6 rounded-xl text-center">
             <h3 className="text-xl font-bold mb-2">3. Save with Coupons</h3>
-            <p>Get exclusive discounts on top products using verified coupons.</p>
+            <p>
+              Get exclusive discounts on top products using verified coupons.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Testimonials Section (Extra 2) */}
       <section className="py-16 px-4 lg:px-16 bg-gradient-to-br from-indigo-600 to-purple-600 text-white">
-        <h2 className="text-3xl font-bold text-center mb-10">💬 What Our Users Say</h2>
+        <h2 className="text-3xl font-bold text-center mb-10">
+          💬 What Our Users Say
+        </h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           <div className="bg-white text-gray-800 rounded-xl p-5 shadow-md">
-            <p>“AppOrbit helped me launch my product to hundreds of users in days!”</p>
+            <p>
+              “AppOrbit helped me launch my product to hundreds of users in
+              days!”
+            </p>
             <h4 className="font-bold mt-4">— Jannat, Indie Developer</h4>
           </div>
           <div className="bg-white text-gray-800 rounded-xl p-5 shadow-md">
-            <p>“The upvote system and review feedback helped improve my SaaS immensely.”</p>
+            <p>
+              “The upvote system and review feedback helped improve my SaaS
+              immensely.”
+            </p>
             <h4 className="font-bold mt-4">— Rafiq, SaaS Founder</h4>
           </div>
           <div className="bg-white text-gray-800 rounded-xl p-5 shadow-md">

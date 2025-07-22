@@ -1,11 +1,8 @@
 import React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import useAxiosSecure from "../../../hooks/useAxiosSecure"; // Keeping original import path
-
-
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
 const ManageUsers = () => {
-  // const { user: currentUser } = useAuth();
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
 
@@ -17,7 +14,6 @@ const ManageUsers = () => {
     },
   });
 
-  // Role update mutation
   const mutation = useMutation({
     mutationFn: ({ id, role }) =>
       axiosSecure.patch(`/users/${id}/role`, { role }),
@@ -113,7 +109,6 @@ const ManageUsers = () => {
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                   {user.name || user.displayName || "N/A"}{" "}
-                  {/* Use user.name if available from API */}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                   {user.email}

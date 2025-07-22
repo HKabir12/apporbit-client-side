@@ -39,7 +39,9 @@ const MyProfile = () => {
             <h2 className="text-2xl font-bold">{user?.displayName}</h2>
             <p className="text-gray-400">{user?.email}</p>
             {isSubscribed ? (
-              <span className="badge badge-success mt-2">✅ Verified Member</span>
+              <span className="badge badge-success mt-2">
+                ✅ Verified Member
+              </span>
             ) : (
               <span className="badge badge-warning mt-2">Not Verified</span>
             )}

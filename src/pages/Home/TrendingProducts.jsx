@@ -20,11 +20,11 @@ const TrendingProducts = () => {
     },
   });
 
-  // Upvote mutation
+
   const upvoteMutation = useMutation({
     mutationFn: async (id) => {
       const res = await axiosSecure.patch(`/products/upvote/${id}`, {
-        userEmail: user.email, // Pass user email for backend logic
+        userEmail: user.email, 
       });
       return res.data;
     },

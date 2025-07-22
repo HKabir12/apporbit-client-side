@@ -3,7 +3,7 @@ const LatestProducts = () => {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    fetch("/latestProducts.json") // Place this file in `public/`
+    fetch("/latestProducts.json") 
       .then((res) => res.json())
       .then((data) => setProducts(data));
   }, []);

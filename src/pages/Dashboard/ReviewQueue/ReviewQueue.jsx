@@ -1,9 +1,9 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router"; // Keeping react-router-dom imports
+import { Link } from "react-router"; 
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
-import { Eye, Star, CheckCircle, XCircle } from "lucide-react"; // Lucide icons
+import { Eye, Star, CheckCircle, XCircle } from "lucide-react"; 
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
 const MySwal = withReactContent(Swal);
@@ -11,7 +11,6 @@ const MySwal = withReactContent(Swal);
 const ReviewQueue = () => {
   const axiosSecure = useAxiosSecure();
 
-  // Fetch products for review
   const {
     data: products = [],
     refetch,
@@ -21,7 +20,6 @@ const ReviewQueue = () => {
     queryKey: ["moderator-review-products"],
     queryFn: async () => {
       const res = await axiosSecure.get("/products");
-      // Ensure the data is an array
       return Array.isArray(res.data) ? res.data : res.data.products ?? [];
     },
   });
@@ -213,7 +211,7 @@ const ReviewQueue = () => {
                           : "bg-gray-600 hover:bg-gray-700"
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                       onClick={() => handleMakeFeatured(p._id)}
-                      disabled={p.isFeatured} // Disable if already featured
+                      disabled={p.isFeatured} 
                       title={
                         p.isFeatured ? "Already Featured" : "Make Featured"
                       }
@@ -222,7 +220,7 @@ const ReviewQueue = () => {
                         size={18}
                         fill={p.isFeatured ? "currentColor" : "none"}
                       />{" "}
-                      {/* Fill star if featured */}
+                      
                     </button>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-center text-sm">

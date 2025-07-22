@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import { ThumbsUp, Flag, Search } from "lucide-react"; // Added Search icon
-import { Link } from "react-router"; // Keeping react-router-dom imports
+import { ThumbsUp, Flag, Search } from "lucide-react"; 
+import { Link } from "react-router"; 
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import Navbar from "../../pages/shared/Navbar/Navbar";
 import Footer from "../../pages/shared/Footer/Footer";
 import useAuth from "../../hooks/useAuth";
-import React from "react"; // Import React
+import React from "react"; 
 
 const Products = () => {
   const { user } = useAuth();
@@ -188,10 +188,10 @@ const Products = () => {
   };
 
   const handleSearchSubmit = (e) => {
-    // Renamed from handleSearch to avoid conflict with state
+   
     e.preventDefault();
-    setPage(1); // Reset to first page on new search
-    refetch(); // Trigger refetch with new search term
+    setPage(1); 
+    refetch();
   };
 
   if (isLoading)

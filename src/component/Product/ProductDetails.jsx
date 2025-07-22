@@ -1,10 +1,10 @@
 import React, { useContext } from "react";
-import { useParams } from "react-router"; // Keeping react-router-dom imports
+import { useParams } from "react-router"; 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
-import { ThumbsUp, Flag, Star, Send } from "lucide-react"; // Lucide icons for consistency
+import { ThumbsUp, Flag, Star, Send } from "lucide-react"; 
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import { AuthContext } from "../../context/AuthContext/AuthContext";
 import AuthProvider from "../../context/AuthContext/AuthProvider";
@@ -14,7 +14,6 @@ const MySwal = withReactContent(Swal);
 const ProductDetails = () => {
   const { id } = useParams();
   const axiosSecure = useAxiosSecure();
-  // const navigate = useNavigate();
   const { user } = useContext(AuthContext);
   const qc = useQueryClient();
 
@@ -46,7 +45,7 @@ const ProductDetails = () => {
               "bg-gradient-to-r from-purple-600 to-indigo-700 text-white rounded-lg px-6 py-2 hover:from-purple-700 hover:to-indigo-800",
           },
         });
-        return Promise.reject("Login required"); // Reject the mutation
+        return Promise.reject("Login required"); 
       }
       return axiosSecure.patch(`/products/vote/${id}`, {
         voter: user.email,
@@ -162,7 +161,7 @@ const ProductDetails = () => {
       reviewer: user.email,
       reviewerName: user.displayName,
       reviewerImage: user.photoURL,
-      createdAt: new Date().toISOString(), // Store as ISO string
+      createdAt: new Date().toISOString(), 
     };
 
     try {
@@ -217,12 +216,10 @@ const ProductDetails = () => {
   return (
     <AuthProvider>
       {" "}
-      {/* Wrap with AuthProvider for mock context */}
+     
       <div className="min-h-screen bg-gray-950 text-white font-sans">
         <Navbar />
-
         <div className="max-w-5xl mx-auto p-6 lg:p-10 mt-8 mb-12">
-          {/* Product Details Card */}
           <div className="bg-gray-900 shadow-2xl rounded-2xl p-6 md:p-8 border border-gray-800">
             <img
               src={product.image}
@@ -354,7 +351,7 @@ const ProductDetails = () => {
               <button
                 type="submit"
                 className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white font-bold rounded-lg shadow-lg hover:from-purple-700 hover:to-indigo-800 transition duration-300 transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={!user} // Disable if not logged in
+                disabled={!user} 
               >
                 <Send size={20} className="inline-block mr-2" /> Submit Review
               </button>

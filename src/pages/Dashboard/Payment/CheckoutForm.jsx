@@ -11,7 +11,7 @@ const CheckoutForm = ({ onSuccess }) => {
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
 
-  const baseAmount = 2000; // $20.00 in cents
+  const baseAmount = 2000;
   const [clientSecret, setClientSecret] = useState("");
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
@@ -21,16 +21,11 @@ const CheckoutForm = ({ onSuccess }) => {
   const discountedAmount = Math.floor(
     baseAmount - (baseAmount * discountPercent) / 100
   );
-  const MIN_PAYMENT_AMOUNT = 50; // in cents (for USD)
+  const MIN_PAYMENT_AMOUNT = 50;
 
-  // if (discountedAmount < MIN_PAYMENT_AMOUNT) {
-  //   toast.error("Discount too high. Final amount must be at least $0.50");
-  //   return;
-  // }
-  // Create payment intent whenever discount changes
   useEffect(() => {
     if (discountedAmount < MIN_PAYMENT_AMOUNT) {
-      setClientSecret(""); // blank out clientSecret so form doesn't submit
+      setClientSecret("");
       return;
     }
 
@@ -40,7 +35,7 @@ const CheckoutForm = ({ onSuccess }) => {
       .catch(() => toast.error("Failed to create payment intent"));
   }, [axiosSecure, discountedAmount]);
 
-  // ✅ Verify user after success (coupon or payment)
+  // Verify user after success
   const verifyUser = async () => {
     try {
       await axiosSecure.patch(`/users/verify/${user?.email}`);
@@ -60,7 +55,7 @@ const CheckoutForm = ({ onSuccess }) => {
     onSuccess: async (data) => {
       setDiscountPercent(parseFloat(data.discount));
       toast.success(`Coupon applied! ${data.discount}% off`);
-      await verifyUser(); // ✅ verify user on valid coupon
+      await verifyUser(); // verify user on valid coupon
     },
     onError: () => {
       setDiscountPercent(0);
@@ -113,7 +108,7 @@ const CheckoutForm = ({ onSuccess }) => {
 
     if (paymentIntent.status === "succeeded") {
       toast.success("Payment successful!");
-      await verifyUser(); // ✅ verify user on payment success
+      await verifyUser();
     } else {
       toast.error("Payment failed");
     }
@@ -123,7 +118,6 @@ const CheckoutForm = ({ onSuccess }) => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5 max-w-lg mx-auto">
-      {/* Coupon Input */}
       <div className="flex items-center gap-3 mb-4">
         <input
           type="text"
@@ -147,28 +141,23 @@ const CheckoutForm = ({ onSuccess }) => {
         </button>
       </div>
 
-      {/* Card Element */}
       <div className="border border-gray-300 rounded-md p-4 mb-4 bg-white shadow-sm">
         <CardElement
           options={{
             style: {
               base: {
                 fontSize: "16px",
-                color: "#1F2937", // gray-800
-                "::placeholder": { color: "#9CA3AF" }, // gray-400
+                color: "#1F2937",
+                "::placeholder": { color: "#9CA3AF" },
               },
-              invalid: { color: "#EF4444" }, // red-500
+              invalid: { color: "#EF4444" },
             },
           }}
         />
       </div>
-
-      {/* Error */}
       {error && (
         <p className="text-red-500 text-sm font-medium mb-2">{error}</p>
       )}
-
-      {/* Pay button */}
       <button
         type="submit"
         disabled={!stripe || processing}

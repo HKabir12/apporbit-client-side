@@ -22,7 +22,6 @@ const Statistics = () => {
     },
   });
 
-  // Calculate percentages for the pie chart data
   const totalProducts =
     (data.accepted || 0) + (data.pending || 0) + (data.rejected || 0);
   const totalItemsForPie =
@@ -31,12 +30,10 @@ const Statistics = () => {
   const pieData = [
     { name: "Accepted Products", value: data.accepted || 0 },
     { name: "Pending Products", value: data.pending || 0 },
-    { name: "Rejected Products", value: data.rejected || 0 }, // Added Rejected Products
+    { name: "Rejected Products", value: data.rejected || 0 },
     { name: "Users", value: data.users || 0 },
     { name: "Reviews", value: data.reviews || 0 },
   ];
-
-  // Helper function to render custom legend with percentages
   const renderColorfulLegendText = (value, entry) => {
     const { color, payload } = entry;
     let percentage = 0;
@@ -57,7 +54,6 @@ const Statistics = () => {
       <p className="text-center text-lg text-white mt-8">Loading stats...</p>
     );
 
-  // Destructure data for easier access
   const {
     accepted = 0,
     pending = 0,
@@ -72,14 +68,11 @@ const Statistics = () => {
         📊 Site Statistics
       </h2>
 
-      {/* Top Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl mb-8">
-        {/* Total Products Card */}
         <div className="bg-gray-800 p-6 rounded-lg shadow-lg flex flex-col items-start">
           <div className="flex items-center mb-2">
             <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center mr-3">
               <span className="text-white text-xl font-bold">#</span>{" "}
-              {/* Placeholder icon */}
             </div>
             <h3 className="text-xl font-semibold">Total Products</h3>
           </div>
@@ -96,32 +89,26 @@ const Statistics = () => {
           </p>
         </div>
 
-        {/* Total Users Card */}
         <div className="bg-gray-800 p-6 rounded-lg shadow-lg flex flex-col items-start">
           <div className="flex items-center mb-2">
             <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center mr-3">
               <span className="text-white text-xl font-bold">👤</span>{" "}
-              {/* Placeholder icon */}
             </div>
             <h3 className="text-xl font-semibold">Total Users</h3>
           </div>
           <p className="text-4xl font-bold text-green-400 mt-2">{users}</p>
         </div>
 
-        {/* Total Reviews Card */}
         <div className="bg-gray-800 p-6 rounded-lg shadow-lg flex flex-col items-start">
           <div className="flex items-center mb-2">
             <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center mr-3">
               <span className="text-white text-xl font-bold">💬</span>{" "}
-              {/* Placeholder icon */}
             </div>
             <h3 className="text-xl font-semibold">Total Reviews</h3>
           </div>
           <p className="text-4xl font-bold text-red-400 mt-2">{reviews}</p>
         </div>
       </div>
-
-      {/* Pie Chart Section */}
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="w-full max-w-4xl mx-auto bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg">
           <h3 className="text-xl sm:text-2xl font-semibold mb-4 text-center text-white">

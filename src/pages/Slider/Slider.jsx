@@ -1,8 +1,6 @@
 import React from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
-
-// Import Swiper styles
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
@@ -14,7 +12,7 @@ const Slider = () => {
       title: "Discover Tomorrow's Innovations Today",
       description:
         "Explore a curated collection of cutting-edge products and groundbreaking ideas. Your next big discovery awaits!",
-      imageUrl: "https://i.ibb.co/7r0D94k/discover.jpg", // ✅ updated working image
+      imageUrl: "https://i.ibb.co/7r0D94k/discover.jpg", 
       buttonText: "Browse Products",
       buttonLink: "/products",
     },
