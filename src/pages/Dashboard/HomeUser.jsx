@@ -8,7 +8,7 @@ import "swiper/css/autoplay";
 import toast from "react-hot-toast";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 
-const Home = () => {
+const HomeUser = () => {
   const axiosPublic = useAxiosSecure();
 
   const { data: featured = [] } = useQuery({
@@ -22,7 +22,7 @@ const Home = () => {
   const { data: coupons = [] } = useQuery({
     queryKey: ["coupons"],
     queryFn: async () => {
-      const res = await axiosPublic.get("/coupons");
+      const res = await axiosPublic.get("/coupons/home");
       return res.data;
     },
   });
@@ -181,4 +181,4 @@ const Home = () => {
   );
 };
 
-export default Home;
+export default HomeUser;

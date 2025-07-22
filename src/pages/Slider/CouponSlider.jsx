@@ -1,27 +1,52 @@
 import { useQuery } from "@tanstack/react-query";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Pagination } from "swiper/modules";
+import { Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
-import useAxiosSecure from "../../hooks/useAxiosSecure";
+
+import toast from "react-hot-toast";
+import { Copy } from "lucide-react"; // Make sure this is installed and imported
+import useAxios from "../../hooks/useAxios";
 
 const CouponSlider = () => {
-  const axiosSecure = useAxiosSecure();
+  const axiosPublic = useAxios();
 
-  const { data: coupons = [], isLoading } = useQuery({
-    queryKey: ["validCoupons"],
+  const {
+    data: coupons = [],
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["coupons"],
     queryFn: async () => {
-      const res = await axiosSecure.get("/coupons");
-      const today = new Date();
-      return res.data.filter((c) => new Date(c.expiry) > today);
+      const res = await axiosPublic.get("/coupons");
+      return res.data;
     },
   });
 
-  if (isLoading) return <p className="text-center py-10">Loading Coupons...</p>;
-  if (coupons.length === 0) return null;
+  const handleCopy = (code) => {
+    navigator.clipboard.writeText(code);
+    toast.success("Coupon copied!");
+  };
+
+  if (isLoading) {
+    return (
+      <div className="text-center py-10 text-lg font-semibold">
+        Loading coupons...
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="text-center py-10 text-red-500">
+        Failed to load coupons. Please try again later.
+      </div>
+    );
+  }
 
   return (
     <section className="my-16 px-4 max-w-screen-xl mx-auto font-sans">
+      {/* Header Section */}
       <div className="relative bg-gradient-to-r from-purple-800 to-indigo-900 text-white rounded-2xl shadow-2xl p-8 text-center mb-12 overflow-hidden">
         <div className="absolute inset-0 transform -skew-x-12 bg-purple-700 opacity-40" />
         <div className="absolute inset-0 transform skew-x-12 bg-indigo-800 opacity-40" />
@@ -34,50 +59,44 @@ const CouponSlider = () => {
           </p>
         </div>
       </div>
+
+      {/* Swiper Slider */}
       <Swiper
         slidesPerView={1}
-        spaceBetween={30}
-        pagination={{ clickable: true }}
-        autoplay={{ delay: 4000, disableOnInteraction: false }}
-        loop={true}
-        centeredSlides={true}
-        modules={[Autoplay, Pagination]}
         breakpoints={{
-          768: { slidesPerView: 1 },
-          1024: { slidesPerView: 1},
+          768: { slidesPerView: 2 },
+          1024: { slidesPerView: 3 },
         }}
-        className="pb-12"
+        autoplay={{ delay: 3000 }}
+        spaceBetween={20}
+        modules={[Autoplay]}
       >
         {coupons.map((coupon) => (
-          <SwiperSlide key={coupon._id}>
-            <div className="flex justify-center">
-              <div className="w-full max-w-md bg-gradient-to-br from-purple-700 to-indigo-800 text-white rounded-xl shadow-2xl p-6 flex flex-col text-center relative overflow-hidden border border-purple-600 transition-transform duration-300 hover:scale-105">
-                
-                <div className="absolute top-3 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-yellow-400 text-gray-900 text-xs font-bold px-3 py-1 rounded-full shadow-md uppercase tracking-wider">
-                  Coupon Code
-                </div>
-                <div className="mt-6 mb-4">
-                  <h3 className="text-3xl font-bold">{coupon.code}</h3>
-                  <p className="text-gray-300 text-sm mt-2">
-                    {coupon.description}
-                  </p>
-                </div>
-
-                <div className="bg-white text-purple-800 text-3xl font-bold px-6 py-2 rounded-lg shadow-inner mb-2 mx-auto">
-                  ${coupon.discount}
-                </div>
-                <p className="text-gray-300 text-sm mb-4">Discount Amount</p>
-
-                <p className="text-gray-300 font-semibold mb-6">
-                  Expiry:{" "}
+          <SwiperSlide key={coupon._id} className="flex justify-center">
+            <div className="w-full max-w-md card bg-gradient-to-r from-purple-500 to-indigo-600 text-white shadow-xl p-5 h-full flex flex-col justify-between rounded-xl">
+              <div className="mb-3">
+                <h3 className="text-xl font-bold flex items-center justify-between">
+                  <div className="text-center text-3xl lg:text-4xl font-bold mb-4 text-Tangerine drop-shadow-md">{coupon.code}</div>
+                  <button
+                    onClick={() => handleCopy(coupon.code)}
+                    className="btn btn-xs btn-outline text-white border-white ml-2"
+                  >
+                    <Copy size={16} />
+                  </button>
+                </h3>
+                <p className="mt-1">{coupon.description}</p>
+              </div>
+              <div>
+                <p className="text-lg font-semibold">
+                  💸 {coupon.discount}% OFF
+                </p>
+                <p className="text-sm">
+                  Expires on:{" "}
                   {new Date(coupon.expiry).toLocaleDateString(undefined, {
                     year: "numeric",
-                    month: "long",
+                    month: "short",
                     day: "numeric",
                   })}
-                </p>
-                <p className="text-gray-400 text-xs mt-auto">
-                  Use this coupon to unlock amazing deals before it expires!
                 </p>
               </div>
             </div>

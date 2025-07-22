@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import { ThumbsUp, Flag, Search } from "lucide-react"; 
-import { Link } from "react-router"; 
+import { ThumbsUp, Flag, Search } from "lucide-react";
+import { Link } from "react-router";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import Navbar from "../../pages/shared/Navbar/Navbar";
 import Footer from "../../pages/shared/Footer/Footer";
 import useAuth from "../../hooks/useAuth";
-import React from "react"; 
+import React from "react";
 
 const Products = () => {
   const { user } = useAuth();
@@ -16,13 +16,14 @@ const Products = () => {
   const [search, setSearch] = useState("");
 
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ["products", page, search],
+    queryKey: ["products", page],
     queryFn: async () => {
       const res = await axiosSecure.get(
         `/products/accepted?page=${page}&limit=6&search=${search}`
       );
       return res.data;
     },
+    keepPreviousData: true,
   });
 
   const totalPages = Math.ceil((data?.total || 0) / 6);
@@ -188,9 +189,8 @@ const Products = () => {
   };
 
   const handleSearchSubmit = (e) => {
-   
     e.preventDefault();
-    setPage(1); 
+    setPage(1);
     refetch();
   };
 

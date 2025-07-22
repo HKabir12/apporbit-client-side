@@ -1,30 +1,29 @@
 import React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router"; // Keeping react-router-dom imports
+import { Link, NavLink } from "react-router";
 import Swal from "sweetalert2";
-import { ThumbsUp } from "lucide-react"; // Using Lucide icon for upvote
-import useAxiosSecure from "../../hooks/useAxiosSecure";
+import { ThumbsUp } from "lucide-react";
+
 import useAuth from "../../hooks/useAuth";
+import useAxios from "../../hooks/useAxios";
 
 const TrendingProducts = () => {
-  const axiosSecure = useAxiosSecure();
-  const { user } = useAuth(); // Get user and setUser for mock login
-  const queryClient = useQueryClient();
+  const axiosPublic = useAxios();
 
-  // Fetch top 6 products sorted by votes
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const { data: products = [], isLoading } = useQuery({
     queryKey: ["trendingProducts"],
     queryFn: async () => {
-      const res = await axiosSecure.get("/products/trending");
+      const res = await axiosPublic.get("/products/trending");
       return res.data;
     },
   });
 
-
   const upvoteMutation = useMutation({
     mutationFn: async (id) => {
-      const res = await axiosSecure.patch(`/products/upvote/${id}`, {
-        userEmail: user.email, 
+      const res = await axiosPublic.patch(`/products/upvote/${id}`, {
+        userEmail: user.email,
       });
       return res.data;
     },
@@ -237,12 +236,14 @@ const TrendingProducts = () => {
         )}
 
         <div className="text-center mt-12">
-          <Link
-            to="/products"
-            className="inline-block px-8 py-4 bg-gradient-to-r from-purple-600 to-indigo-700 text-white font-bold text-lg rounded-full shadow-lg hover:from-purple-700 hover:to-indigo-800 transition duration-300 transform hover:-translate-y-0.5"
-          >
-            Show All Products
-          </Link>
+          <div className="text-center mt-12">
+            <a
+              href="/products"
+              className="inline-block px-8 py-4 bg-gradient-to-r from-purple-600 to-indigo-700 text-white font-bold text-lg rounded-full shadow-lg hover:from-purple-700 hover:to-indigo-800 transition duration-300 transform hover:-translate-y-0.5"
+            >
+              Show All Products
+            </a>
+          </div>
         </div>
       </div>
     </section>
