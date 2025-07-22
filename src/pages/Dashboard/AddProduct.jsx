@@ -15,6 +15,7 @@ const delimiters = [KeyCodes.comma, KeyCodes.enter];
 
 const AddProduct = () => {
   const { user } = useAuth();
+  // console.log("Owner:", user);
   const axiosSecure = useAxiosSecure();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -53,18 +54,34 @@ const AddProduct = () => {
       console.log("Product added, navigating to my-products (mock)");
     },
     onError: (error) => {
-      Swal.fire({
-        icon: "error",
-        title: "Error!",
-        text: error?.response?.data?.error || "Failed to add product",
-        customClass: {
-          popup: "rounded-xl shadow-lg",
-          title: "text-2xl font-bold",
-          htmlContainer: "text-lg",
-          confirmButton:
-            "bg-red-600 text-white rounded-lg px-6 py-2 hover:bg-red-700",
-        },
-      });
+      const errMsg = error?.response?.data?.error;
+
+      if (error?.response?.status === 403 && errMsg?.includes("verify")) {
+        Swal.fire({
+          icon: "warning",
+          title: "Verification Required",
+          text: errMsg,
+          showCancelButton: true,
+          confirmButtonText: "Go to Profile",
+          cancelButtonText: "Cancel",
+          customClass: {
+            popup: "rounded-xl shadow-lg",
+            confirmButton:
+              "bg-gradient-to-r from-purple-600 to-indigo-700 text-white px-6 py-2 rounded-lg",
+            cancelButton: "bg-gray-500 text-white px-6 py-2 rounded-lg ml-2",
+          },
+        }).then((result) => {
+          if (result.isConfirmed) {
+            navigate("/dashboard/profile");
+          }
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Error!",
+          text: errMsg || "Failed to add product",
+        });
+      }
     },
   });
 
@@ -75,16 +92,19 @@ const AddProduct = () => {
       description: data.description,
       ownerName: user?.displayName,
       ownerEmail: user?.email,
+
       ownerImage: user?.photoURL,
-      tags: tags.map((tag) => tag.text), // convert to array of strings
+      tags: tags.map((tag) => tag.text),
       externalLink: data.externalLink,
       status: "pending",
       votes: 0,
-      createdAt: new Date().toISOString(), // Store as ISO string
+      createdAt: new Date().toISOString(),
     };
 
     mutation.mutate(newProduct);
   };
+
+  // console.log("User found in DB:", user);
 
   const handleDelete = (i) => {
     setTags(tags.filter((_, index) => index !== i));

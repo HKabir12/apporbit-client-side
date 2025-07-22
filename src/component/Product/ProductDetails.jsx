@@ -126,7 +126,7 @@ const ProductDetails = () => {
       MySwal.fire({
         icon: "error",
         title: "Report Failed",
-        text: error.response?.data?.message || "Failed to report product.",
+        text: error.response?.data?.message || "Already report product.",
         customClass: {
           popup: "rounded-xl shadow-lg bg-gray-900 text-white",
           title: "text-2xl font-bold text-red-400",

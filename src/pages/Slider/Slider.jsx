@@ -14,30 +14,27 @@ const Slider = () => {
       title: "Discover Tomorrow's Innovations Today",
       description:
         "Explore a curated collection of cutting-edge products and groundbreaking ideas. Your next big discovery awaits!",
-      imageUrl:
-        "https://placehold.co/1920x1080/1a202c/6A0DAD?text=Innovation+Discovery",
+      imageUrl: "https://i.ibb.co/7r0D94k/discover.jpg", // ✅ updated working image
       buttonText: "Browse Products",
-      buttonLink: "/ww?products",
+      buttonLink: "/products",
     },
     {
       id: 2,
       title: "Launch Your Vision to the World",
       description:
         "Have a product or idea? Share it with our vibrant community and get the exposure you deserve. It's free!",
-      imageUrl:
-        "https://placehold.co/1920x1080/2d3748/6A0DAD?text=Launch+Your+Product",
+      imageUrl: "https://i.ibb.co/Z1BDKb28/lang.jpg",
       buttonText: "Submit Your Product",
-      buttonLink: "fgsubmit",
+      buttonLink: "/submit",
     },
     {
       id: 3,
       title: "Connect, Collaborate, Create",
       description:
         "Join a thriving network of innovators, entrepreneurs, and tech enthusiasts. Build the future, together.",
-      imageUrl:
-        "https://placehold.co/1920x1080/4a5568/6A0DAD?text=Community+Building",
+      imageUrl: "https://i.ibb.co/v4KhcbLq/create.jpg",
       buttonText: "Join Community",
-      buttonLink: "gfgfdcommunity",
+      buttonLink: "/community",
     },
   ];
 
