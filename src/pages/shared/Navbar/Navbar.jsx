@@ -7,6 +7,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   const handleLogout = () => {
     logOut()
       .then(() => {
@@ -27,7 +28,7 @@ const Navbar = () => {
           href="/"
           className={`px-4 py-2 rounded-lg transition-colors duration-200 ${
             isActiveLink("/")
-              ? "bg-purple-600 text-white shadow-md"
+              ? "bg-purple-600 text-white shadow-md bg-emerald-500"
               : "text-gray-300 hover:bg-gray-700 hover:text-white"
           }`}
           onClick={() => setIsMobileMenuOpen(false)} // Close mobile menu on click
@@ -68,7 +69,7 @@ const Navbar = () => {
         <div className="hidden lg:flex items-center space-x-2">
           <ul className="flex space-x-2">{navLinks}</ul>
         </div>
-
+         
         {/* Right: Auth / Profile and Mobile Menu Toggle */}
         <div className="flex items-center space-x-4">
           {!user ? (
@@ -85,13 +86,7 @@ const Navbar = () => {
               >
                 Register
               </a>
-              {/* Mock Login Button for demonstration */}
-              {/* <button
-                onClick={handleMockLogin}
-                className="px-5 py-2 bg-blue-600 text-white rounded-full shadow-md hover:bg-blue-700 transition duration-300"
-              >
-                Mock Login
-              </button> */}
+              
             </div>
           ) : (
             <div className="relative">
